@@ -70,7 +70,7 @@ The application relies on three primary database models defined in [`base/models
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 studybuddy-django-/
