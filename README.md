@@ -1,57 +1,52 @@
-# 🎓 StudyBuddy
+# StudyBuddy
 
-> A feature-rich, collaborative study group and discussion platform built with **Django**, **Django REST Framework**, HTML, CSS, and JavaScript.
+> A collaborative study group and discussion platform built with **Django**, HTML, CSS, and JavaScript.
 
 ---
 
-## 📌 Overview
+## Overview
 
 **StudyBuddy** is a full-stack Django web application designed to connect learners around specific topics of interest. Users can discover study rooms, host their own rooms, engage in real-time-style discussions, track room activities, and manage user profiles. The application also provides RESTful API endpoints for seamless external integration.
 
 ---
 
-## ✨ Essential Features
+## Essential Features
 
-### 🔐 User Authentication & Profile Management
+### User Authentication & Profile Management
 - **Registration & Login**: Secure account creation with username normalization and password validation.
 - **User Profiles**: Custom profile pages highlighting rooms created by the user, messages posted, and topics of interest.
 - **Account Customization**: Edit user details directly through dedicated profile management forms.
 
-### 💬 Study Room Operations (CRUD)
+### Study Room Operations (CRUD)
 - **Create Rooms**: Hosts can create study rooms under existing or new topics (dynamic topic generation).
 - **View Rooms**: Interactive room pages with detailed descriptions, member counts, message history, and active participants.
 - **Update Rooms**: Room hosts can modify room details, topics, and descriptions.
 - **Delete Rooms**: Room hosts have sole permission to remove their rooms with confirmation prompts.
 
-### 🗨️ Real-Time Discussion & Activity Tracking
+### Real-Time Discussion & Activity Tracking
 - **Interactive Messaging**: Registered users can post messages within any study room.
 - **Automatic Participant Tracking**: Users automatically join a room's participant list upon posting.
 - **Message Moderation**: Users can delete their own messages.
 - **Global Activity Feed**: View recent messages and discussion updates across all study rooms.
 
-### 🔍 Topic Filtering & Search Capabilities
+### Topic Filtering & Search Capabilities
 - **Global Search**: Filter study rooms and discussion feeds dynamically by keyword (`q`) matching room names, topic names, or descriptions.
 - **Topic Browser**: Explore popular study topics and view associated rooms.
 
-### ⚡ RESTful API Integration
-- **Django REST Framework API**: Clean JSON API endpoints to fetch room data programmatically.
-- Endpoint discovery at `/api/`.
-
 ---
 
-## 🛠️ Technology Stack & Dependencies
+## Technology Stack & Dependencies
 
 | Layer | Technology |
 |---|---|
 | **Backend Framework** | Python 3.x, Django 5.x |
-| **API Framework** | Django REST Framework (`djangorestframework`) |
 | **Database** | SQLite3 (`db.sqlite3`) |
 | **Frontend** | HTML5, CSS3, JavaScript (Vanilla UI Components) |
 | **Authentication** | Django Auth System (`django.contrib.auth`) |
 
 ---
 
-## 🗄️ Database Architecture & Data Models
+## Database Architecture & Data Models
 
 The application relies on three primary database models defined in [`base/models.py`](file:///c:/Users/umesh/OneDrive/Desktop/clones/studybuddy-django-/base/models.py):
 
@@ -110,7 +105,7 @@ studybuddy-django-/
 
 ---
 
-## 🚀 Getting Started & Local Setup
+## Getting Started & Local Setup
 
 Follow these steps to run **StudyBuddy** locally on your machine:
 
@@ -160,35 +155,7 @@ Open your browser and navigate to `http://127.0.0.1:8000/`.
 
 ---
 
-## 🌐 API Endpoints Overview
-
-The app exposes REST API endpoints powered by **Django REST Framework**:
-
-| HTTP Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/` | Returns list of available API routes |
-| `GET` | `/api/rooms/` | Returns a JSON list of all study rooms |
-| `GET` | `/api/rooms/<id>/` | Returns JSON details for a specific room |
-
-#### Sample API Response (`GET /api/rooms/`):
-```json
-[
-  {
-    "id": 1,
-    "host": 1,
-    "topic": 1,
-    "name": "Python Mastery & Django",
-    "description": "Discussing Python backend concepts and REST APIs.",
-    "participants": [1, 2],
-    "updated": "2026-09-12T05:00:00Z",
-    "created": "2026-09-12T04:00:00Z"
-  }
-]
-```
-
----
-
-## 🔑 Access Control & Authorization Rules
+## Access Control & Authorization Rules
 
 - **Unauthenticated Users**:
   - Browse study rooms, view discussion messages, view topics, explore user profiles, and query API endpoints.
@@ -201,9 +168,3 @@ The app exposes REST API endpoints powered by **Django REST Framework**:
   - Only the host of a room can **update** or **delete** that room.
   - Only the author of a message can **delete** that message.
 
----
-
-
-## 📜 License
-
-This project is open-source and available under the [MIT License](LICENSE).
