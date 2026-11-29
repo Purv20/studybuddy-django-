@@ -65,5 +65,7 @@ if (photoInput)
   };
 
 // Scroll to Bottom
-const conversationThread = document.querySelector(".room__box");
+const conversationThread = document.querySelector(".threads");
 if (conversationThread) conversationThread.scrollTop = conversationThread.scrollHeight;
+const roomBox = document.querySelector(".room__box");
+if (roomBox) roomBox.scrollTop = roomBox.scrollHeight;
