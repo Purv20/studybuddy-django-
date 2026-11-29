@@ -1,13 +1,14 @@
 from django.shortcuts import render, redirect
-from django.http import HttpResponse
+from django.http import HttpResponseForbidden
+from django.core.paginator import Paginator
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.forms import UserCreationForm
-from .models import Room, Topic, Message
-from .forms import RoomForm, UserForm
+from .models import Room, Topic, Message, UserProfile
+from .forms import RoomForm, UserForm, UserProfileForm
 
 # Create your views here.
 
@@ -75,14 +76,18 @@ def home(request):
     
     topics = Topic.objects.all()[0:5]
     room_count = rooms.count()
+    paginator = Paginator(rooms, 5)
+    page_number = request.GET.get('page')
+    rooms = paginator.get_page(page_number)
     room_messages = Message.objects.filter(Q(room__topic__name__icontains=q))
     
-    context = {'rooms': rooms, 'topics': topics, 'room_count': room_count, 'room_messages': room_messages}
+    context = {'rooms': rooms, 'topics': topics, 'room_count': room_count, 'room_messages': room_messages, 'q': q}
     return render(request, 'base/home.html', context)
 
+@login_required(login_url='login')
 def room(request, pk):
     room = Room.objects.get(id=pk)
-    room_messages = room.message_set.all()
+    room_messages = room.message_set.all().order_by('created')
     participants = room.participants.all()
     
     if request.method == "POST":
@@ -101,6 +106,7 @@ def room(request, pk):
 
 def userProfile(request, pk):
     user = User.objects.get(id=pk)
+    UserProfile.objects.get_or_create(user=user)
     rooms = user.room_set.all()
     room_messages = user.message_set.all()
     topics = Topic.objects.all()
@@ -116,12 +122,14 @@ def createRoom(request):
         topic_name = request.POST.get('topic')
         topic, created = Topic.objects.get_or_create(name=topic_name)
         
-        Room.objects.create(
+        room = Room.objects.create(
             host=request.user,
             topic=topic,
             name=request.POST.get('name'),
             description=request.POST.get('description'),
         )
+        
+        return redirect('room', pk=room.pk)
 
     context = {'form': form, 'topics': topics}
     return render(request, 'base/room_form.html', context)
@@ -132,7 +140,7 @@ def updateRoom(request, pk):
     form = RoomForm(instance=room)
     topics = Topic.objects.all()
     if request.user != room.host:
-        return HttpResponse('You are not allowed here!')
+        return HttpResponseForbidden('You are not allowed here!')
     
     if request.method == 'POST':
         topic_name = request.POST.get('topic')
@@ -151,7 +159,7 @@ def deleteRoom(request, pk):
     room = Room.objects.get(id=pk)
     
     if request.user != room.host:
-        return HttpResponse('You are not allowed here!')
+        return HttpResponseForbidden('You are not allowed here!')
     
     if request.method == "POST":
         room.delete()
@@ -163,7 +171,7 @@ def deleteMessage(request, pk):
     message = Message.objects.get(id=pk)
     
     if request.user != message.user:
-        return HttpResponse('You are not allowed here!')
+        return HttpResponseForbidden('You are not allowed here!')
     
     if request.method == "POST":
         message.delete()
@@ -173,15 +181,19 @@ def deleteMessage(request, pk):
 @login_required(login_url='login')
 def updateUser(request):
     user = request.user
+    profile, _ = UserProfile.objects.get_or_create(user=user)
     form = UserForm(instance=user)
+    profile_form = UserProfileForm(instance=profile)
     
     if request.method == "POST":
         form = UserForm(request.POST, instance=user)
-        if form.is_valid():
+        profile_form = UserProfileForm(request.POST, request.FILES, instance=profile)
+        if form.is_valid() and profile_form.is_valid():
             form.save()
+            profile_form.save()
             return redirect('user-profile', pk=user.id)
         
-    return render(request, 'base/update-user.html', {'form': form})
+    return render(request, 'base/update-user.html', {'form': form, 'profile_form': profile_form})
 
 def topicsPage(request):
     q = request.GET.get('q') if request.GET.get('q') != None else ''
@@ -190,5 +202,8 @@ def topicsPage(request):
 
 def activityPage(request):
     room_messages = Message.objects.all()
+    paginator = Paginator(room_messages, 10)
+    page_number = request.GET.get('page')
+    room_messages = paginator.get_page(page_number)
     
     return render(request, 'base/activity.html', {'room_messages': room_messages})

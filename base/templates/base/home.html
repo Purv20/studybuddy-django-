@@ -48,6 +48,18 @@
 
           {% include 'base/feed_component.html' %}
 
+          {% if rooms.has_other_pages %}
+          <div class="pagination" style="display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 2rem;">
+            {% if rooms.has_previous %}
+              <a class="btn btn--dark" href="?page={{ rooms.previous_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}">Previous</a>
+            {% endif %}
+            <span>Page {{ rooms.number }} of {{ rooms.paginator.num_pages }}</span>
+            {% if rooms.has_next %}
+              <a class="btn btn--dark" href="?page={{ rooms.next_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}">Next</a>
+            {% endif %}
+          </div>
+          {% endif %}
+
         </div>
         <!-- Room List End -->
 
