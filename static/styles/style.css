@@ -833,6 +833,37 @@ a {
   text-align: center;
 }
 
+.auth__forgot {
+  margin-top: -1rem;
+  margin-bottom: 2rem;
+  text-align: right;
+  font-size: 1.4rem;
+}
+
+.auth__message {
+  color: var(--color-light-gray);
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+
+.form__error {
+  color: var(--color-error);
+  font-size: 1.3rem;
+  margin-top: 0.6rem;
+  list-style: none;
+}
+
+.form__help {
+  color: var(--color-light-gray);
+  font-size: 1.25rem;
+  margin-top: 0.6rem;
+}
+
+.form__help ul {
+  margin-left: 1.8rem;
+  margin-top: 0.4rem;
+}
+
 /*==============================
 =>  Settings
 ================================*/
