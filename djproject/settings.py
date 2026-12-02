@@ -51,7 +51,7 @@ INSTALLED_APPS = [
     
     'base.apps.BaseConfig',
     
-    'rest_framework',
+    #'rest_framework',
 ]
 
 MIDDLEWARE = [
