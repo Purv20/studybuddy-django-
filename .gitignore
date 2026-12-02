@@ -16,6 +16,7 @@ db.sqlite3
 # Project context documentation
 PROJECT_CONTEXT.md
 PROJECT_CONTEXT.pdf
+PROJECT_CONTEXT_UPDATED.pdf
 
 # Environment variables / secrets
 .env
