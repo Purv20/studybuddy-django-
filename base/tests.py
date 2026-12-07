@@ -1,5 +1,7 @@
 import re
 
+from .models import Message, Room, Topic
+
 from django.contrib.auth.models import User
 from django.core import mail
 from django.test import TestCase
@@ -93,3 +95,127 @@ class PasswordResetFlowTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.context['validlink'])
         self.assertContains(response, 'Link invalid or expired')
+
+
+class HomepageRecentActivitiesTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='alice', password='Password!123')
+        self.other_user = User.objects.create_user(username='bob', password='Password!123')
+        self.outsider = User.objects.create_user(username='charlie', password='Password!123')
+
+        self.topic_ml = Topic.objects.create(name='Machine learning')
+        self.topic_web = Topic.objects.create(name='Web development')
+
+        self.joined_room_a = Room.objects.create(
+            host=self.other_user,
+            topic=self.topic_ml,
+            name='Neural networks',
+            description='Deep learning study group',
+        )
+        self.joined_room_a.participants.add(self.user, self.other_user)
+
+        self.joined_room_b = Room.objects.create(
+            host=self.user,
+            topic=self.topic_web,
+            name='Frontend clinic',
+            description='React & CSS',
+        )
+        self.joined_room_b.participants.add(self.user, self.other_user)
+
+        self.unjoined_room = Room.objects.create(
+            host=self.outsider,
+            topic=self.topic_ml,
+            name='Secret Lab',
+            description='Not joined by alice',
+        )
+        self.unjoined_room.participants.add(self.outsider)
+
+        self.msg_other_in_a = Message.objects.create(
+            user=self.other_user,
+            room=self.joined_room_a,
+            body='Chain rule finally clicked!',
+        )
+        self.msg_self_in_b = Message.objects.create(
+            user=self.user,
+            room=self.joined_room_b,
+            body='Splitting into smaller hooks helps.',
+        )
+        self.msg_outsider_in_unjoined = Message.objects.create(
+            user=self.outsider,
+            room=self.unjoined_room,
+            body='This should NOT appear for alice.',
+        )
+
+    def test_anonymous_user_sees_no_recent_activities(self):
+        response = self.client.get(reverse('home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(list(response.context['room_messages']), [])
+
+    def test_authenticated_user_sees_joined_room_messages_newest_first(self):
+        self.client.login(username='alice', password='Password!123')
+        response = self.client.get(reverse('home'))
+        self.assertEqual(response.status_code, 200)
+
+        activities = list(response.context['room_messages'])
+        self.assertEqual(activities, [self.msg_self_in_b, self.msg_other_in_a])
+        self.assertNotIn(self.msg_outsider_in_unjoined, activities)
+        self.assertContains(response, 'Chain rule finally clicked!')
+        self.assertContains(response, 'Splitting into smaller hooks helps.')
+        self.assertNotContains(response, 'This should NOT appear for alice.')
+
+    def test_user_with_no_joined_rooms_sees_empty_activities_gracefully(self):
+        lonely = User.objects.create_user(username='lonely', password='Password!123')
+        self.client.login(username='lonely', password='Password!123')
+        response = self.client.get(reverse('home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(list(response.context['room_messages']), [])
+
+
+class CreateRoomModalTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='creator', password='Password!123')
+        self.topic = Topic.objects.create(name='Mathematics')
+
+    def test_create_room_requires_login(self):
+        response = self.client.post(
+            reverse('create-room'),
+            {'name': 'Calc II', 'topic': 'Mathematics', 'description': 'Limits'},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse('login'), response.url)
+
+    def test_ajax_create_room_valid_submission(self):
+        self.client.login(username='creator', password='Password!123')
+        response = self.client.post(
+            reverse('create-room'),
+            {
+                'name': 'Linear Algebra Lab',
+                'topic': 'Mathematics',
+                'description': 'Eigenvalues and eigenvectors',
+            },
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertTrue(data['success'])
+        self.assertIn('Linear Algebra Lab', data['card_html'])
+
+        room = Room.objects.get(id=data['room_id'])
+        self.assertEqual(room.host, self.user)
+        self.assertEqual(room.topic, self.topic)
+        self.assertEqual(room.description, 'Eigenvalues and eigenvectors')
+        self.assertIn(self.user, room.participants.all())
+
+    def test_ajax_create_room_validation_errors(self):
+        self.client.login(username='creator', password='Password!123')
+        response = self.client.post(
+            reverse('create-room'),
+            {'name': '', 'topic': '', 'description': 'Missing fields'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+        self.assertEqual(response.status_code, 400)
+        data = response.json()
+        self.assertFalse(data['success'])
+        self.assertIn('name', data['errors'])
+        self.assertIn('topic', data['errors'])
+        self.assertEqual(Room.objects.count(), 0)

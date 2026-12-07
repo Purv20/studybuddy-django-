@@ -1,9 +1,12 @@
-from django.shortcuts import render, redirect
-from django.http import HttpResponseForbidden
+from datetime import timedelta
+from django.shortcuts import render, redirect, get_object_or_404
+from django.http import HttpResponseForbidden, JsonResponse
 from django.core.paginator import Paginator
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q
+from django.db.models import Q, Count
+from django.template.loader import render_to_string
+from django.utils import timezone
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.forms import UserCreationForm
@@ -66,22 +69,75 @@ def registerPage(request):
     return render(request, 'base/login_register.html', {'form': form})
 
 def home(request):
-    q = request.GET.get('q') if request.GET.get('q') != None else ''
-    
-    rooms = Room.objects.filter(
-        Q(topic__name__icontains=q) |
-        Q(name__icontains=q) |
-        Q(description__icontains=q)
+    q = (request.GET.get('q') or '').strip()
+    sort = request.GET.get('sort', 'active')
+
+    rooms_qs = (
+        Room.objects.filter(
+            Q(topic__name__icontains=q)
+            | Q(name__icontains=q)
+            | Q(description__icontains=q)
+            | Q(host__username__icontains=q)
         )
-    
-    topics = Topic.objects.all()[0:5]
-    room_count = rooms.count()
-    paginator = Paginator(rooms, 5)
+        .select_related('host', 'host__profile', 'topic')
+        .prefetch_related('participants')
+        .annotate(
+            messages_count=Count('message', distinct=True),
+            participants_count=Count('participants', distinct=True),
+        )
+    )
+
+    if sort == 'newest':
+        rooms_qs = rooms_qs.order_by('-created')
+    else:
+        sort = 'active'
+        rooms_qs = rooms_qs.order_by('-updated', '-created')
+
+    topics = Topic.objects.annotate(room_count=Count('room')).order_by('-room_count', 'name')[:5]
+    all_topics = Topic.objects.all().order_by('name')
+    total_rooms_count = Room.objects.count()
+    room_count = rooms_qs.count()
+
+    paginator = Paginator(rooms_qs, 5)
     page_number = request.GET.get('page')
     rooms = paginator.get_page(page_number)
-    room_messages = Message.objects.filter(Q(room__topic__name__icontains=q))
-    
-    context = {'rooms': rooms, 'topics': topics, 'room_count': room_count, 'room_messages': room_messages, 'q': q}
+
+    if request.user.is_authenticated:
+        joined_rooms = Room.objects.filter(participants=request.user)
+        joined_rooms_count = joined_rooms.distinct().count()
+        room_messages_qs = Message.objects.filter(room__in=joined_rooms)
+        if q:
+            room_messages_qs = room_messages_qs.filter(
+                Q(room__topic__name__icontains=q) | Q(room__name__icontains=q)
+            )
+        room_messages = (
+            room_messages_qs
+            .select_related('user', 'user__profile', 'room', 'room__topic')
+            .order_by('-created', '-id')[:10]
+        )
+    else:
+        joined_rooms_count = 0
+        room_messages = Message.objects.none()
+
+    studying_users_qs = User.objects.filter(participants__isnull=False).select_related('profile').distinct()
+    total_studying_count = studying_users_qs.count()
+    studying_users = studying_users_qs[:4]
+    new_cutoff = timezone.now() - timedelta(hours=24)
+
+    context = {
+        'rooms': rooms,
+        'topics': topics,
+        'all_topics': all_topics,
+        'total_rooms_count': total_rooms_count,
+        'room_count': room_count,
+        'room_messages': room_messages,
+        'q': q,
+        'sort': sort,
+        'joined_rooms_count': joined_rooms_count,
+        'total_studying_count': total_studying_count,
+        'studying_users': studying_users,
+        'new_cutoff': new_cutoff,
+    }
     return render(request, 'base/home.html', context)
 
 @login_required(login_url='login')
@@ -117,22 +173,77 @@ def userProfile(request, pk):
 @login_required(login_url='login')
 def createRoom(request):
     form = RoomForm()
-    topics = Topic.objects.all()
+    topics = Topic.objects.all().order_by('name')
+    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+
     if request.method == 'POST':
-        topic_name = request.POST.get('topic')
-        topic, created = Topic.objects.get_or_create(name=topic_name)
-        
+        name = (request.POST.get('name') or '').strip()
+        topic_name = (request.POST.get('topic') or '').strip()
+        description = (request.POST.get('description') or '').strip()
+
+        errors = {}
+        if not name:
+            errors['name'] = 'Room name is required.'
+        elif len(name) > 200:
+            errors['name'] = 'Room name must be 200 characters or fewer.'
+
+        if not topic_name:
+            errors['topic'] = 'Please select or enter a topic.'
+        elif len(topic_name) > 200:
+            errors['topic'] = 'Topic name must be 200 characters or fewer.'
+
+        if errors:
+            if is_ajax:
+                return JsonResponse({'success': False, 'errors': errors}, status=400)
+            for err in errors.values():
+                messages.error(request, err)
+            return render(request, 'base/room_form.html', {'form': form, 'topics': topics})
+
+        topic, _ = Topic.objects.get_or_create(name=topic_name)
         room = Room.objects.create(
             host=request.user,
             topic=topic,
-            name=request.POST.get('name'),
-            description=request.POST.get('description'),
+            name=name,
+            description=description,
         )
-        
+        room.participants.add(request.user)
+
+        if is_ajax:
+            room.messages_count = 0
+            room.participants_count = 1
+            card_html = render_to_string(
+                'base/_room_card.html',
+                {'room': room, 'new_cutoff': timezone.now() - timedelta(hours=24)},
+                request=request,
+            )
+            return JsonResponse({
+                'success': True,
+                'card_html': card_html,
+                'room_id': room.id,
+                'room_count': Room.objects.count(),
+                'joined_rooms_count': Room.objects.filter(participants=request.user).distinct().count(),
+            })
+
         return redirect('room', pk=room.pk)
 
     context = {'form': form, 'topics': topics}
     return render(request, 'base/room_form.html', context)
+
+
+@login_required(login_url='login')
+def joinRoom(request, pk):
+    room = get_object_or_404(Room, id=pk)
+    if request.method == 'POST':
+        room.participants.add(request.user)
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return JsonResponse({
+                'success': True,
+                'joined': True,
+                'participants_count': room.participants.count(),
+                'joined_rooms_count': Room.objects.filter(participants=request.user).distinct().count(),
+            })
+        return redirect('room', pk=room.id)
+    return redirect('room', pk=room.id)
 
 @login_required(login_url='login')
 def updateRoom(request, pk):
