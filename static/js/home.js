@@ -259,4 +259,696 @@
       if (btn) btn.disabled = false;
     }
   });
+
+  // Shared helpers
+  function escapeHtml(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function getCsrfToken(formEl) {
+    const input = formEl ? formEl.querySelector('input[name="csrfmiddlewaretoken"]') : null;
+    if (input && input.value) return input.value;
+    const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : "";
+  }
+
+  function setFieldError(el, msg) {
+    if (!el) return;
+    el.textContent = msg || "";
+    el.classList.toggle("is-visible", Boolean(msg));
+  }
+
+  // ========== Expandable Topics Panel (Desktop & Mobile) ==========
+  function initExpandableTopicsPanel({ toggleBtnId, panelId, closeBtnId, filterInputId, listId, emptyId }) {
+    const toggleBtn = document.getElementById(toggleBtnId);
+    const panel = document.getElementById(panelId);
+    const closeBtn = document.getElementById(closeBtnId);
+    const filterInput = document.getElementById(filterInputId);
+    const list = document.getElementById(listId);
+    const emptyState = document.getElementById(emptyId);
+
+    if (!toggleBtn || !panel) return;
+
+    function filterTopics() {
+      if (!list) return;
+      const query = (filterInput ? filterInput.value : "").trim().toLowerCase();
+      const items = list.querySelectorAll(".sb-topic-filter-item");
+      let visibleCount = 0;
+
+      items.forEach((item) => {
+        const name = item.dataset.topicName || "";
+        const matches = !query || name.includes(query);
+        item.hidden = !matches;
+        if (matches) visibleCount += 1;
+      });
+
+      if (emptyState) {
+        emptyState.hidden = visibleCount > 0;
+      }
+    }
+
+    function openPanel() {
+      panel.hidden = false;
+      toggleBtn.setAttribute("aria-expanded", "true");
+      if (filterInput) {
+        filterInput.value = "";
+        filterTopics();
+        setTimeout(() => filterInput.focus(), 30);
+      }
+    }
+
+    function closePanel() {
+      panel.hidden = true;
+      toggleBtn.setAttribute("aria-expanded", "false");
+      if (filterInput) {
+        filterInput.value = "";
+        filterTopics();
+      }
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      if (panel.hidden) {
+        openPanel();
+      } else {
+        closePanel();
+      }
+    });
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => {
+        closePanel();
+        toggleBtn.focus();
+      });
+    }
+
+    if (filterInput) {
+      filterInput.addEventListener("input", filterTopics);
+    }
+  }
+
+  initExpandableTopicsPanel({
+    toggleBtnId: "sbMoreTopicsBtn",
+    panelId: "sbAllTopicsPanel",
+    closeBtnId: "sbCloseTopicsBtn",
+    filterInputId: "sbTopicFilterInput",
+    listId: "sbAllTopicsList",
+    emptyId: "sbTopicsEmpty",
+  });
+
+  initExpandableTopicsPanel({
+    toggleBtnId: "sbMobileTopicsBtn",
+    panelId: "sbMobileTopicsPanel",
+    closeBtnId: "sbMobileCloseTopicsBtn",
+    filterInputId: "sbMobileTopicFilterInput",
+    listId: "sbMobileTopicsList",
+    emptyId: "sbMobileTopicsEmpty",
+  });
+
+  // ========== Dynamic Main Search Suggestions ==========
+  const searchInput = document.getElementById("sbMainSearchInput");
+  const searchDropdown = document.getElementById("sbSearchDropdown");
+  const searchForm = searchInput ? searchInput.closest("form") : null;
+  const suggestionsUrl = searchForm ? searchForm.dataset.suggestionsUrl : "";
+
+  if (searchInput && searchDropdown && suggestionsUrl) {
+    let debounceTimer = null;
+    let activeController = null;
+    let activeIndex = -1;
+
+    function closeSearchDropdown() {
+      searchDropdown.hidden = true;
+      searchDropdown.innerHTML = "";
+      searchInput.setAttribute("aria-expanded", "false");
+      activeIndex = -1;
+    }
+
+    function renderGroup(label, itemsHtml) {
+      if (!itemsHtml) return "";
+      return `
+        <div class="sb-search-group">
+          <div class="sb-search-group__label">${escapeHtml(label)}</div>
+          ${itemsHtml}
+        </div>
+      `;
+    }
+
+    function renderSuggestions(data, query) {
+      const topics = data.topics || [];
+      const rooms = data.rooms || [];
+      const people = data.people || [];
+
+      if (!topics.length && !rooms.length && !people.length) {
+        searchDropdown.innerHTML = `<div class="sb-search-empty">No results found for "${escapeHtml(query)}"</div>`;
+        searchDropdown.hidden = false;
+        searchInput.setAttribute("aria-expanded", "true");
+        activeIndex = -1;
+        return;
+      }
+
+      const topicsHtml = topics
+        .map(
+          (t) => `
+          <a href="${escapeHtml(t.url)}" class="sb-search-item" role="option">
+            <span class="sb-search-item__main">
+              <span class="sb-search-item__title"># ${escapeHtml(t.name)}</span>
+            </span>
+            <span class="sb-search-item__meta">${escapeHtml(t.room_count)} room${t.room_count === 1 ? "" : "s"}</span>
+          </a>`
+        )
+        .join("");
+
+      const roomsHtml = rooms
+        .map(
+          (r) => `
+          <a href="${escapeHtml(r.url)}" class="sb-search-item" role="option">
+            <span class="sb-search-item__main">
+              <span class="sb-search-item__title">${escapeHtml(r.name)}</span>
+            </span>
+            <span class="sb-search-item__meta">${escapeHtml(r.topic_name || r.host_username)}</span>
+          </a>`
+        )
+        .join("");
+
+      const peopleHtml = people
+        .map(
+          (p) => `
+          <a href="${escapeHtml(p.url)}" class="sb-search-item" role="option">
+            <span class="sb-search-item__main">
+              <span class="sb-search-item__title">${escapeHtml(p.display_name)}</span>
+            </span>
+            <span class="sb-search-item__meta">@${escapeHtml(p.username)}</span>
+          </a>`
+        )
+        .join("");
+
+      searchDropdown.innerHTML =
+        renderGroup("Topics", topicsHtml) +
+        renderGroup("Rooms", roomsHtml) +
+        renderGroup("People", peopleHtml);
+      searchDropdown.hidden = false;
+      searchInput.setAttribute("aria-expanded", "true");
+      activeIndex = -1;
+    }
+
+    async function fetchSuggestions(query) {
+      if (activeController) {
+        activeController.abort();
+      }
+      activeController = new AbortController();
+
+      try {
+        const res = await fetch(`${suggestionsUrl}?q=${encodeURIComponent(query)}`, {
+          headers: { "X-Requested-With": "XMLHttpRequest" },
+          credentials: "same-origin",
+          signal: activeController.signal,
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (searchInput.value.trim() === query) {
+          renderSuggestions(data, query);
+        }
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          closeSearchDropdown();
+        }
+      }
+    }
+
+    searchInput.addEventListener("input", () => {
+      const query = searchInput.value.trim();
+      clearTimeout(debounceTimer);
+      if (!query) {
+        if (activeController) activeController.abort();
+        closeSearchDropdown();
+        return;
+      }
+      debounceTimer = setTimeout(() => fetchSuggestions(query), 180);
+    });
+
+    searchInput.addEventListener("focus", () => {
+      const query = searchInput.value.trim();
+      if (query && searchDropdown.innerHTML.trim()) {
+        searchDropdown.hidden = false;
+        searchInput.setAttribute("aria-expanded", "true");
+      }
+    });
+
+    searchInput.addEventListener("keydown", (e) => {
+      if (searchDropdown.hidden) return;
+      const items = Array.from(searchDropdown.querySelectorAll(".sb-search-item"));
+      if (!items.length) {
+        if (e.key === "Escape") closeSearchDropdown();
+        return;
+      }
+
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        activeIndex = (activeIndex + 1) % items.length;
+        items.forEach((el, idx) => el.classList.toggle("is-active", idx === activeIndex));
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        activeIndex = (activeIndex - 1 + items.length) % items.length;
+        items.forEach((el, idx) => el.classList.toggle("is-active", idx === activeIndex));
+      } else if (e.key === "Enter" && activeIndex >= 0 && items[activeIndex]) {
+        e.preventDefault();
+        window.location.href = items[activeIndex].href;
+      } else if (e.key === "Escape") {
+        closeSearchDropdown();
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!searchForm.contains(e.target)) {
+        closeSearchDropdown();
+      }
+    });
+  }
+
+  // ========== Delete Confirmation Modal ==========
+  const deleteBackdrop = document.getElementById("confirmDeleteModalBackdrop");
+  const deleteForm = document.getElementById("confirmDeleteForm");
+  const deleteTitle = document.getElementById("confirmDeleteModalTitle");
+  const deleteDesc = document.getElementById("confirmDeleteModalDesc");
+  const deletePreview = document.getElementById("confirmDeletePreview");
+  const deleteAlert = document.getElementById("confirmDeleteAlert");
+  const deleteCloseBtn = document.getElementById("closeConfirmDeleteModalBtn");
+  const deleteCancelBtn = document.getElementById("cancelConfirmDeleteBtn");
+  const deleteSubmitBtn = document.getElementById("submitConfirmDeleteBtn");
+  const deleteSubmitLabel = document.getElementById("submitConfirmDeleteLabel");
+
+  if (deleteBackdrop && deleteForm) {
+    let currentTargetSelector = "";
+    let isDeleting = false;
+
+    function closeDeleteModal() {
+      deleteBackdrop.classList.remove("is-open");
+      deleteBackdrop.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      currentTargetSelector = "";
+      setFieldError(deleteAlert, "");
+    }
+
+    function openDeleteModal(trigger) {
+      const url = trigger.dataset.deleteUrl;
+      if (!url) return;
+
+      deleteForm.action = url;
+      if (deleteTitle) {
+        deleteTitle.textContent = trigger.dataset.deleteTitle || "Confirm deletion";
+      }
+      if (deleteDesc) {
+        deleteDesc.textContent =
+          trigger.dataset.deleteDesc ||
+          "Are you sure you want to delete this item? This action cannot be undone.";
+      }
+      const itemPreview = trigger.dataset.deleteItem || "";
+      if (deletePreview) {
+        deletePreview.textContent = itemPreview;
+        deletePreview.hidden = !itemPreview;
+      }
+      currentTargetSelector = trigger.dataset.deleteTarget || "";
+      setFieldError(deleteAlert, "");
+
+      deleteBackdrop.classList.add("is-open");
+      deleteBackdrop.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      if (deleteCancelBtn) {
+        setTimeout(() => deleteCancelBtn.focus(), 50);
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      const trigger = e.target.closest("[data-delete-url]");
+      if (!trigger) return;
+      e.preventDefault();
+      openDeleteModal(trigger);
+    });
+
+    if (deleteCloseBtn) deleteCloseBtn.addEventListener("click", closeDeleteModal);
+    if (deleteCancelBtn) deleteCancelBtn.addEventListener("click", closeDeleteModal);
+
+    // Only allow Escape to cancel (never delete); backdrop click intentionally does not dismiss destructive dialog
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && deleteBackdrop.classList.contains("is-open")) {
+        closeDeleteModal();
+      }
+    });
+
+    deleteForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isDeleting) return;
+      isDeleting = true;
+      if (deleteSubmitBtn) deleteSubmitBtn.disabled = true;
+      if (deleteSubmitLabel) deleteSubmitLabel.textContent = "Deleting...";
+      setFieldError(deleteAlert, "");
+
+      try {
+        const formData = new FormData(deleteForm);
+        const res = await fetch(deleteForm.action, {
+          method: "POST",
+          body: formData,
+          headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            "X-CSRFToken": getCsrfToken(deleteForm),
+          },
+          credentials: "same-origin",
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          setFieldError(deleteAlert, data.error || "Could not delete item.");
+          return;
+        }
+
+        if (data.redirect_url) {
+          window.location.href = data.redirect_url;
+          return;
+        }
+
+        if (currentTargetSelector) {
+          const targetEl = document.querySelector(currentTargetSelector);
+          if (targetEl) targetEl.remove();
+        }
+
+        const roomMsgCountEl = document.getElementById("sbRoomMessagesCount");
+        if (roomMsgCountEl && typeof data.room_messages_count === "number") {
+          const c = data.room_messages_count;
+          roomMsgCountEl.textContent = `${c} message${c === 1 ? "" : "s"}`;
+          if (c === 0) {
+            const threadEl = document.getElementById("sbMessageThread");
+            if (threadEl && !threadEl.querySelector(".sb-thread-empty")) {
+              threadEl.innerHTML = `
+                <div class="sb-thread-empty">
+                  <div class="sb-thread-empty__icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                  </div>
+                  <h3>No messages yet</h3>
+                  <p>Start the conversation by sharing a question or what you're working on.</p>
+                </div>
+              `;
+            }
+          }
+        }
+
+        const profileRepliesEl = document.getElementById("sbProfileRepliesCount");
+        if (profileRepliesEl) {
+          const prev = parseInt(profileRepliesEl.textContent || "0", 10);
+          if (!Number.isNaN(prev) && prev > 0) {
+            profileRepliesEl.textContent = String(prev - 1);
+          }
+        }
+
+        closeDeleteModal();
+      } catch (_) {
+        setFieldError(deleteAlert, "Something went wrong while deleting. Please try again.");
+      } finally {
+        isDeleting = false;
+        if (deleteSubmitBtn) deleteSubmitBtn.disabled = false;
+        if (deleteSubmitLabel) deleteSubmitLabel.textContent = "Delete";
+      }
+    });
+  }
+
+  // ========== Edit Room Modal ==========
+  const editRoomOpenBtn = document.getElementById("openEditRoomModalBtn");
+  const editRoomBackdrop = document.getElementById("editRoomModalBackdrop");
+  const editRoomForm = document.getElementById("editRoomForm");
+  const editRoomCloseBtn = document.getElementById("closeEditRoomModalBtn");
+  const editRoomCancelBtn = document.getElementById("cancelEditRoomBtn");
+  const editRoomSubmitBtn = document.getElementById("submitEditRoomBtn");
+  const editRoomSubmitLabel = document.getElementById("submitEditRoomLabel");
+  const editRoomAlert = document.getElementById("editRoomFormAlert");
+  const editRoomName = document.getElementById("editRoomName");
+  const editRoomTopic = document.getElementById("editRoomTopic");
+  const editRoomDesc = document.getElementById("editRoomDescription");
+  const errEditName = document.getElementById("errorEditRoomName");
+  const errEditTopic = document.getElementById("errorEditRoomTopic");
+  const errEditDesc = document.getElementById("errorEditRoomDescription");
+
+  if (editRoomOpenBtn && editRoomBackdrop && editRoomForm) {
+    let isSavingRoom = false;
+
+    function clearEditRoomErrors() {
+      [errEditName, errEditTopic, errEditDesc, editRoomAlert].forEach((el) => setFieldError(el, ""));
+    }
+
+    function openEditRoomModal() {
+      clearEditRoomErrors();
+      editRoomBackdrop.classList.add("is-open");
+      editRoomBackdrop.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      if (editRoomName) setTimeout(() => editRoomName.focus(), 50);
+    }
+
+    function closeEditRoomModal() {
+      editRoomBackdrop.classList.remove("is-open");
+      editRoomBackdrop.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    editRoomOpenBtn.addEventListener("click", openEditRoomModal);
+    if (editRoomCloseBtn) editRoomCloseBtn.addEventListener("click", closeEditRoomModal);
+    if (editRoomCancelBtn) editRoomCancelBtn.addEventListener("click", closeEditRoomModal);
+    editRoomBackdrop.addEventListener("click", (e) => {
+      if (e.target === editRoomBackdrop) closeEditRoomModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && editRoomBackdrop.classList.contains("is-open")) {
+        closeEditRoomModal();
+      }
+    });
+
+    editRoomForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isSavingRoom) return;
+      clearEditRoomErrors();
+
+      const nameVal = (editRoomName ? editRoomName.value : "").trim();
+      const topicVal = (editRoomTopic ? editRoomTopic.value : "").trim();
+      let hasError = false;
+      if (!nameVal) {
+        setFieldError(errEditName, "Room name is required.");
+        hasError = true;
+      }
+      if (!topicVal) {
+        setFieldError(errEditTopic, "Please select or enter a topic.");
+        hasError = true;
+      }
+      if (hasError) return;
+
+      isSavingRoom = true;
+      if (editRoomSubmitBtn) editRoomSubmitBtn.disabled = true;
+      if (editRoomSubmitLabel) editRoomSubmitLabel.textContent = "Saving...";
+
+      try {
+        const formData = new FormData(editRoomForm);
+        const res = await fetch(editRoomForm.action, {
+          method: "POST",
+          body: formData,
+          headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            "X-CSRFToken": getCsrfToken(editRoomForm),
+          },
+          credentials: "same-origin",
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          const errors = data.errors || {};
+          setFieldError(errEditName, errors.name);
+          setFieldError(errEditTopic, errors.topic);
+          setFieldError(errEditDesc, errors.description);
+          if (!errors.name && !errors.topic && !errors.description) {
+            setFieldError(editRoomAlert, data.error || "Could not update room.");
+          }
+          return;
+        }
+
+        if (data.room) {
+          const titleEl = document.getElementById("sbRoomHeroTitle");
+          const descEl = document.getElementById("sbRoomHeroDesc");
+          const topicNameEl = document.getElementById("sbRoomHeroTopicName");
+          const topicLinkEl = document.getElementById("sbRoomHeroTopicLink");
+
+          if (titleEl) titleEl.textContent = data.room.name;
+          if (descEl) {
+            if (data.room.description) {
+              descEl.textContent = data.room.description;
+              descEl.classList.remove("sb-room-hero__desc--muted");
+            } else {
+              descEl.textContent = "Open study session — ask questions, share resources, and learn together.";
+              descEl.classList.add("sb-room-hero__desc--muted");
+            }
+          }
+          if (topicNameEl) topicNameEl.textContent = data.room.topic_name;
+          if (topicLinkEl && data.room.topic_url) topicLinkEl.href = data.room.topic_url;
+        }
+
+        closeEditRoomModal();
+      } catch (_) {
+        setFieldError(editRoomAlert, "Something went wrong while saving. Please try again.");
+      } finally {
+        isSavingRoom = false;
+        if (editRoomSubmitBtn) editRoomSubmitBtn.disabled = false;
+        if (editRoomSubmitLabel) editRoomSubmitLabel.textContent = "Save changes";
+      }
+    });
+  }
+
+  // ========== Edit Profile Modal ==========
+  const editProfileBackdrop = document.getElementById("editProfileModalBackdrop");
+  const editProfileForm = document.getElementById("editProfileForm");
+  const editProfileCloseBtn = document.getElementById("closeEditProfileModalBtn");
+  const editProfileCancelBtn = document.getElementById("cancelEditProfileBtn");
+  const editProfileSubmitBtn = document.getElementById("submitEditProfileBtn");
+  const editProfileSubmitLabel = document.getElementById("submitEditProfileLabel");
+  const editProfileAlert = document.getElementById("editProfileFormAlert");
+  const editProfileAvatarInput = document.getElementById("editProfileAvatar");
+  const editProfileAvatarPreview = document.getElementById("editProfileAvatarPreview");
+  const editProfileName = document.getElementById("editProfileName");
+  const editProfileUsername = document.getElementById("editProfileUsername");
+  const editProfileEmail = document.getElementById("editProfileEmail");
+  const editProfileBio = document.getElementById("editProfileBio");
+
+  const errProfileAvatar = document.getElementById("errorProfileAvatar");
+  const errProfileName = document.getElementById("errorProfileName");
+  const errProfileUsername = document.getElementById("errorProfileUsername");
+  const errProfileEmail = document.getElementById("errorProfileEmail");
+  const errProfileBio = document.getElementById("errorProfileBio");
+
+  if (editProfileBackdrop && editProfileForm) {
+    let isSavingProfile = false;
+
+    function clearEditProfileErrors() {
+      [errProfileAvatar, errProfileName, errProfileUsername, errProfileEmail, errProfileBio, editProfileAlert].forEach(
+        (el) => setFieldError(el, "")
+      );
+    }
+
+    function openEditProfileModal() {
+      clearEditProfileErrors();
+      editProfileBackdrop.classList.add("is-open");
+      editProfileBackdrop.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      if (editProfileName) setTimeout(() => editProfileName.focus(), 50);
+    }
+
+    function closeEditProfileModal() {
+      editProfileBackdrop.classList.remove("is-open");
+      editProfileBackdrop.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    document.querySelectorAll("[data-open-edit-profile]").forEach((btn) => {
+      btn.addEventListener("click", openEditProfileModal);
+    });
+
+    if (editProfileCloseBtn) editProfileCloseBtn.addEventListener("click", closeEditProfileModal);
+    if (editProfileCancelBtn) editProfileCancelBtn.addEventListener("click", closeEditProfileModal);
+    editProfileBackdrop.addEventListener("click", (e) => {
+      if (e.target === editProfileBackdrop) closeEditProfileModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && editProfileBackdrop.classList.contains("is-open")) {
+        closeEditProfileModal();
+      }
+    });
+
+    if (editProfileAvatarInput && editProfileAvatarPreview) {
+      editProfileAvatarInput.addEventListener("change", () => {
+        const file = editProfileAvatarInput.files && editProfileAvatarInput.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          editProfileAvatarPreview.innerHTML = `<img src="${ev.target.result}" alt="Avatar preview" />`;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    editProfileForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isSavingProfile) return;
+      clearEditProfileErrors();
+
+      const usernameVal = (editProfileUsername ? editProfileUsername.value : "").trim();
+      if (!usernameVal) {
+        setFieldError(errProfileUsername, "Username is required.");
+        return;
+      }
+
+      isSavingProfile = true;
+      if (editProfileSubmitBtn) editProfileSubmitBtn.disabled = true;
+      if (editProfileSubmitLabel) editProfileSubmitLabel.textContent = "Saving...";
+
+      try {
+        const formData = new FormData(editProfileForm);
+        const res = await fetch(editProfileForm.action, {
+          method: "POST",
+          body: formData,
+          headers: {
+            "X-Requested-With": "XMLHttpRequest",
+            "X-CSRFToken": getCsrfToken(editProfileForm),
+          },
+          credentials: "same-origin",
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          const errors = data.errors || {};
+          setFieldError(errProfileAvatar, errors.avatar);
+          setFieldError(errProfileName, errors.name);
+          setFieldError(errProfileUsername, errors.username);
+          setFieldError(errProfileEmail, errors.email);
+          setFieldError(errProfileBio, errors.bio);
+          if (!Object.keys(errors).length) {
+            setFieldError(editProfileAlert, data.error || "Could not update profile.");
+          }
+          return;
+        }
+
+        if (data.profile) {
+          const p = data.profile;
+          const displayNameEl = document.getElementById("sbProfileDisplayName");
+          const handleEl = document.getElementById("sbProfileHandle");
+          const bioEl = document.getElementById("sbProfileBio");
+          const navNameEl = document.getElementById("sbNavUserName");
+
+          if (displayNameEl) displayNameEl.textContent = p.name || p.username;
+          if (handleEl) handleEl.textContent = `@${p.username}`;
+          if (bioEl) bioEl.textContent = p.bio || "No bio yet.";
+          if (navNameEl) navNameEl.textContent = p.username;
+          document.querySelectorAll(".sb-profile-username-ref").forEach((el) => {
+            el.textContent = p.username;
+          });
+
+          if (p.avatar_url) {
+            const avatarBtn = document.querySelector("[data-open-edit-profile].sb-profile-avatar");
+            if (avatarBtn) {
+              avatarBtn.innerHTML = `<img id="sbProfileAvatarImg" src="${escapeHtml(p.avatar_url)}" alt="${escapeHtml(p.name || p.username)}" />`;
+            }
+            const navAvatar = document.getElementById("sbNavUserAvatar");
+            if (navAvatar) {
+              navAvatar.innerHTML = `<img src="${escapeHtml(p.avatar_url)}" alt="${escapeHtml(p.username)}" />`;
+            }
+          }
+        }
+
+        closeEditProfileModal();
+      } catch (_) {
+        setFieldError(editProfileAlert, "Something went wrong while updating your profile.");
+      } finally {
+        isSavingProfile = false;
+        if (editProfileSubmitBtn) editProfileSubmitBtn.disabled = false;
+        if (editProfileSubmitLabel) editProfileSubmitLabel.textContent = "Save changes";
+      }
+    });
+  }
 })();

@@ -17,13 +17,15 @@
     {% include 'navbar.html' %}
     {% endblock %}
 
+    {% block flash_messages %}
         {% if messages %}
-            <ul class="messages">
+            <div class="sb-flash-banner" role="status">
                 {% for message in messages %}
-                    <li>{{message}}</li>
+                    <div class="sb-flash-banner__item {% if 'error' in message.tags %}sb-flash-banner__item--error{% endif %}">{{message}}</div>
                 {% endfor %}
-            </ul>
+            </div>
         {% endif %}
+    {% endblock %}
 
     
 

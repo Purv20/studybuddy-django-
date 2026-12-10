@@ -17,8 +17,49 @@
 
   <main class="sb-main">
     <div class="sb-mobile-filters">
-      <a class="sb-mobile-chip" href="{% url 'topics' %}">Browse Topics</a>
+      <button type="button" class="sb-mobile-chip" id="sbMobileTopicsBtn" aria-expanded="false" aria-controls="sbMobileTopicsPanel">Browse Topics</button>
       <a class="sb-mobile-chip" href="{% url 'activity' %}">Recent Activities</a>
+    </div>
+
+    <div class="sb-topics-expanded sb-topics-expanded--mobile" id="sbMobileTopicsPanel" hidden>
+      <div class="sb-topics-expanded__header">
+        <span class="sb-section-label sb-section-label--inline">Browse Topics</span>
+        <button type="button" class="sb-topics-expanded__close" id="sbMobileCloseTopicsBtn" aria-label="Close topics">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="sb-topics-filter">
+        <span class="sb-topics-filter__icon" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+        </span>
+        <input
+          type="search"
+          id="sbMobileTopicFilterInput"
+          class="sb-topics-filter__input"
+          placeholder="Filter topics..."
+          aria-label="Filter topics"
+          autocomplete="off"
+        />
+      </div>
+      <ul class="sb-topic-list sb-topics-expanded__list" id="sbMobileTopicsList">
+        {% for topic in all_topics %}
+        <li class="sb-topic-filter-item" data-topic-name="{{ topic.name|lower }}">
+          <a href="{% url 'home' %}?q={{ topic.name|urlencode }}{% if sort and sort != 'active' %}&sort={{ sort }}{% endif %}" class="sb-topic-item {% if q|lower == topic.name|lower %}active{% endif %}">
+            <span class="sb-topic-item__left">
+              <span class="sb-topic-item__name">{{ topic.name }}</span>
+            </span>
+            <span class="sb-topic-count">{{ topic.room_count }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      <div class="sb-topics-empty" id="sbMobileTopicsEmpty" hidden>No topics found</div>
     </div>
 
     <div class="sb-hero">
@@ -109,6 +150,7 @@
 
 {% if request.user.is_authenticated %}
   {% include 'base/_create_room_modal.html' %}
+  {% include 'base/_confirm_delete_modal.html' %}
 {% endif %}
 {% endblock %}
 

@@ -1,0 +1,100 @@
+<div class="sb-modal-backdrop" id="editProfileModalBackdrop" aria-hidden="true">
+  <div class="sb-modal" role="dialog" aria-modal="true" aria-labelledby="editProfileModalTitle">
+    <button type="button" class="sb-modal__close" id="closeEditProfileModalBtn" aria-label="Close modal">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 6 6 18"/>
+        <path d="m6 6 12 12"/>
+      </svg>
+    </button>
+
+    <h2 class="sb-modal__title" id="editProfileModalTitle">Edit profile</h2>
+    <p class="sb-modal__subtitle">Update your display name, username, bio, and avatar.</p>
+
+    <div class="sb-form-alert" id="editProfileFormAlert" role="alert"></div>
+
+    <form id="editProfileForm" method="POST" action="{% url 'update-user' %}" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+
+      <div class="sb-form-group">
+        <label class="sb-form-label" for="editProfileAvatar">Profile picture</label>
+        <div class="sb-avatar-upload-row">
+          <div class="sb-avatar-preview" id="editProfileAvatarPreview">
+            {% if profile.avatar %}
+              <img src="{{ profile.avatar.url }}" alt="{{ profile_user.username }}" />
+            {% else %}
+              {{ profile_user.username|slice:":2"|upper }}
+            {% endif %}
+          </div>
+          <input
+            type="file"
+            id="editProfileAvatar"
+            name="avatar"
+            accept="image/*"
+            class="sb-file-input"
+          />
+        </div>
+        <div class="sb-field-error" id="errorProfileAvatar"></div>
+      </div>
+
+      <div class="sb-form-group">
+        <label class="sb-form-label" for="editProfileName">Display name</label>
+        <input
+          type="text"
+          id="editProfileName"
+          name="name"
+          class="sb-form-input"
+          value="{{ profile.name|default:'' }}"
+          placeholder="Your display name"
+          maxlength="200"
+        />
+        <div class="sb-field-error" id="errorProfileName"></div>
+      </div>
+
+      <div class="sb-form-group">
+        <label class="sb-form-label" for="editProfileUsername">Username</label>
+        <input
+          type="text"
+          id="editProfileUsername"
+          name="username"
+          class="sb-form-input"
+          value="{{ profile_user.username }}"
+          maxlength="150"
+          required
+        />
+        <div class="sb-field-error" id="errorProfileUsername"></div>
+      </div>
+
+      <div class="sb-form-group">
+        <label class="sb-form-label" for="editProfileEmail">Email</label>
+        <input
+          type="email"
+          id="editProfileEmail"
+          name="email"
+          class="sb-form-input"
+          value="{{ profile_user.email }}"
+          placeholder="you@example.com"
+        />
+        <div class="sb-field-error" id="errorProfileEmail"></div>
+      </div>
+
+      <div class="sb-form-group">
+        <label class="sb-form-label" for="editProfileBio">Bio</label>
+        <textarea
+          id="editProfileBio"
+          name="bio"
+          class="sb-form-textarea"
+          rows="3"
+          placeholder="Tell other students what you're learning..."
+        >{{ profile.bio|default:'' }}</textarea>
+        <div class="sb-field-error" id="errorProfileBio"></div>
+      </div>
+
+      <div class="sb-modal__footer">
+        <button type="button" class="sb-btn-cancel" id="cancelEditProfileBtn">Cancel</button>
+        <button type="submit" class="sb-btn-primary" id="submitEditProfileBtn">
+          <span id="submitEditProfileLabel">Save changes</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

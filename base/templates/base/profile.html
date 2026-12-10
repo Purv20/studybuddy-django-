@@ -1,51 +1,224 @@
 {% extends 'main.html' %}
 {% load static %}
 
-{% block content %}
-  <main class="profile-page layout layout--3">
-    <div class="container">
-      <!-- Topics Start -->
-      {% include 'base/topics_component.html' %}
-      <!-- Topics End -->
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'styles/home.css' %}" />
+  <link rel="stylesheet" href="{% static 'styles/profile.css' %}" />
+{% endblock %}
 
-      <!-- Room List Start -->
-      <div class="roomList">
-        <div class="profile">
-          <div class="profile__avatar">
-            <div class="avatar avatar--large active">
-              <img src="{% if user.profile.avatar %}{{ user.profile.avatar.url }}{% else %}{% static 'images/avatar.svg' %}{% endif %}" />
-            </div>
-          </div>
-          <div class="profile__info">
-            <h3>{{user.profile.name|default:user.username}}</h3>
-            <p>@{{user.username}}</p>
-            {% if request.user == user %}
-            <a href="{% url 'update-user' %}" class="btn btn--main btn--pill">Edit Profile</a>
+{% block body_attrs %} class="sb-home"{% endblock %}
+
+{% block navbar %}
+  {% include 'base/_home_navbar.html' %}
+{% endblock %}
+
+{% block content %}
+<div class="sb-layout">
+  {% include 'base/_home_sidebar.html' %}
+
+  <main class="sb-main sb-profile-main">
+    <!-- Profile Header Card -->
+    <section class="sb-profile-card" aria-label="User profile">
+      <div class="sb-profile-card__top">
+        <div class="sb-profile-identity">
+          <div class="sb-profile-avatar-wrap">
+            {% if request.user == profile_user %}
+              <button
+                type="button"
+                class="sb-profile-avatar sb-profile-avatar-btn"
+                data-open-edit-profile
+                aria-label="Edit profile avatar"
+                title="Edit profile"
+              >
+                {% if profile.avatar %}
+                  <img id="sbProfileAvatarImg" src="{{ profile.avatar.url }}" alt="{{ profile.name|default:profile_user.username }}" />
+                {% else %}
+                  <span id="sbProfileAvatarFallback">{{ profile_user.username|slice:":2"|upper }}</span>
+                {% endif %}
+              </button>
+            {% else %}
+              <div class="sb-profile-avatar">
+                {% if profile.avatar %}
+                  <img src="{{ profile.avatar.url }}" alt="{{ profile.name|default:profile_user.username }}" />
+                {% else %}
+                  {{ profile_user.username|slice:":2"|upper }}
+                {% endif %}
+              </div>
             {% endif %}
+            <span class="sb-profile-avatar__status" aria-hidden="true"></span>
           </div>
-          <div class="profile__about">
-            <h3>About</h3>
-            <p>
-              {{user.profile.bio|default:"No bio yet."}}
+
+          <div class="sb-profile-info">
+            <div class="sb-profile-name-row">
+              <h1 class="sb-profile-name" id="sbProfileDisplayName">{{ profile.name|default:profile_user.username }}</h1>
+              <span class="sb-profile-handle" id="sbProfileHandle">@{{ profile_user.username }}</span>
+            </div>
+            <p class="sb-profile-bio" id="sbProfileBio">
+              {{ profile.bio|default:"No bio yet." }}
             </p>
           </div>
         </div>
 
-        <div class="roomList__header">
-          <div>
-            <h2>Study Rooms Hosted by {{user.username}}</a>
-            </h2>
-          </div>
-        </div>
-        {% include 'base/feed_component.html' %}
-
+        {% if request.user == profile_user %}
+          <button
+            type="button"
+            class="sb-profile-edit-btn"
+            id="openEditProfileModalBtn"
+            data-open-edit-profile
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+              <path d="m15 5 4 4"/>
+            </svg>
+            <span>Edit profile</span>
+          </button>
+        {% endif %}
       </div>
-      <!-- Room List End -->
 
-      <!-- Activities Start -->
-      {% include 'base/activity_component.html' %}
-      <!-- Activities End -->
-    </div>
+      <div class="sb-profile-stats">
+        <span class="sb-profile-stat">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span>{{ hosted_rooms_count }} room{{ hosted_rooms_count|pluralize }} hosted</span>
+        </span>
+        <span class="sb-profile-stat">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span id="sbProfileRepliesCount">{{ replies_count }}</span> repl{{ replies_count|pluralize:"y,ies" }}
+        </span>
+        <span class="sb-profile-stat">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+          <span>{{ profile_joined_count }} room{{ profile_joined_count|pluralize }} joined</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- Hosted Study Rooms -->
+    <section class="sb-profile-section" aria-label="Hosted study rooms">
+      <div class="sb-profile-section__header">
+        <h2 class="sb-profile-section__title">Study rooms hosted by @<span class="sb-profile-username-ref">{{ profile_user.username }}</span></h2>
+        <span class="sb-profile-section__count">{{ hosted_rooms_count }} room{{ hosted_rooms_count|pluralize }}</span>
+      </div>
+
+      <div class="sb-room-list">
+        {% for room in rooms %}
+          {% include 'base/_room_card.html' %}
+        {% empty %}
+          <div class="sb-empty-state">
+            <p style="margin: 0 0 6px; font-size: 14px; color: #cbd5e1;">No study rooms hosted yet.</p>
+            <p style="margin: 0;">Rooms started by @{{ profile_user.username }} will appear here.</p>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    {% if joined_rooms %}
+    <!-- Joined Study Rooms -->
+    <section class="sb-profile-section" aria-label="Joined study rooms">
+      <div class="sb-profile-section__header">
+        <h2 class="sb-profile-section__title">Study rooms joined by @<span class="sb-profile-username-ref">{{ profile_user.username }}</span></h2>
+        <span class="sb-profile-section__count">{{ joined_rooms|length }} room{{ joined_rooms|length|pluralize }}</span>
+      </div>
+
+      <div class="sb-room-list">
+        {% for room in joined_rooms %}
+          {% include 'base/_room_card.html' %}
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
   </main>
 
+  <!-- Right Sidebar: Recent Activities -->
+  <aside class="sb-rightbar" aria-label="Recent activities">
+    <section>
+      <div class="sb-widget__header">
+        <h2 class="sb-widget__title">Recent activities</h2>
+        <span style="color: #6e7681; display: inline-flex;" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M12 7v5l4 2"/>
+          </svg>
+        </span>
+      </div>
+
+      {% if room_messages %}
+        <div class="sb-activity-list">
+          {% for message in room_messages %}
+          <article class="sb-activity-item" data-message-id="{{ message.id }}">
+            <a href="{% url 'user-profile' message.user.id %}" class="sb-avatar sb-avatar--sm" aria-label="{{ message.user.username }}">
+              {% if message.user.profile.avatar %}
+                <img src="{{ message.user.profile.avatar.url }}" alt="{{ message.user.username }}" />
+              {% else %}
+                {{ message.user.username|slice:":2"|upper }}
+              {% endif %}
+            </a>
+            <div class="sb-activity-item__content">
+              <div class="sb-activity-item__top">
+                <div class="sb-activity-item__meta">
+                  <span class="sb-activity-item__author">@{{ message.user.username }}</span>
+                  <span class="sb-activity-item__time">{{ message.created|timesince }} ago</span>
+                </div>
+                {% if request.user == message.user %}
+                <button
+                  type="button"
+                  class="sb-activity-item__delete sb-btn-reset"
+                  data-delete-url="{% url 'delete-message' message.id %}"
+                  data-delete-type="message"
+                  data-delete-title="Delete message?"
+                  data-delete-item="{{ message.body|truncatechars:80 }}"
+                  data-delete-target="[data-message-id='{{ message.id }}']"
+                  title="Delete message"
+                  aria-label="Delete message"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6 6 18"/>
+                    <path d="m6 6 12 12"/>
+                  </svg>
+                </button>
+                {% endif %}
+              </div>
+              <p class="sb-profile-activity-action">
+                Replied in
+                <a href="{% url 'room' message.room.id %}" class="sb-activity-item__room">
+                  <span>{{ message.room.name }}</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 17 17 7"/>
+                    <path d="M7 7h10v10"/>
+                  </svg>
+                </a>
+              </p>
+              <div class="sb-profile-activity-quote">
+                {{ message.body|truncatechars:160 }}
+              </div>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="sb-activity-empty">
+          No recent activity yet.
+        </div>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+
+{% if request.user == profile_user %}
+  {% include 'base/_edit_profile_modal.html' %}
+{% endif %}
+{% include 'base/_confirm_delete_modal.html' %}
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="{% static 'js/home.js' %}"></script>
 {% endblock %}

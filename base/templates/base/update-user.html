@@ -1,49 +1,144 @@
 {% extends 'main.html' %}
+{% load static %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'styles/home.css' %}" />
+  <link rel="stylesheet" href="{% static 'styles/profile.css' %}" />
+  <link rel="stylesheet" href="{% static 'styles/room.css' %}" />
+  <link rel="stylesheet" href="{% static 'styles/auth.css' %}" />
+{% endblock %}
+
+{% block body_attrs %} class="sb-home"{% endblock %}
+
+{% block navbar %}
+  {% include 'base/_home_navbar.html' %}
+{% endblock %}
+
+{% block flash_messages %}{% endblock %}
 
 {% block content %}
+<main class="sb-settings-shell">
+  <div class="sb-settings-topbar">
+    <a href="{% url 'user-profile' request.user.id %}" class="sb-back-link">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m12 19-7-7 7-7"/>
+        <path d="M19 12H5"/>
+      </svg>
+      Back to profile
+    </a>
+  </div>
 
-    <main class="update-account layout">
-        <div class="container">
-            <div class="layout__box">
-                <div class="layout__boxHeader">
-                    <div class="layout__boxTitle">
-                        <a href="{% url 'home' %}">
-                            <svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="32" height="32"
-                                viewBox="0 0 32 32">
-                                <title>arrow-left</title>
-                                <path
-                                    d="M13.723 2.286l-13.723 13.714 13.719 13.714 1.616-1.611-10.96-10.96h27.625v-2.286h-27.625l10.965-10.965-1.616-1.607z">
-                                </path>
-                            </svg>
-                        </a>
-                        <h3>Edit your profile</h3>
-                    </div>
-                </div>
-                <div class="layout__body">
-                    <form class="form" action="" method="POST" enctype="multipart/form-data">
-                        {% csrf_token %}
-                        {% for field in form %}
-                        <div class="form__group">
-                            <label for="{{field.id_for_label}}">{{field.label}}</label>
-                            {{field}}
-                        </div>
-                        {% endfor %}
-                        {% for field in profile_form %}
-                        <div class="form__group">
-                            <label for="{{field.id_for_label}}">{{field.label}}</label>
-                            {{field}}
-                        </div>
-                        {% endfor %}
-
-
-                        <div class="form__action">
-                            <a class="btn btn--dark" href="{% url 'home' %}">Cancel</a>
-                            <button class="btn btn--main" type="submit">Update</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
+  <div class="sb-auth-card sb-auth-card--wide">
+    <div class="sb-auth-header">
+      <div class="sb-eyebrow">
+        <span class="sb-dot" aria-hidden="true"></span>
+        <span>Account settings</span>
       </div>
-    </main>
+      <h1 class="sb-auth-title">Edit your profile</h1>
+      <p class="sb-auth-subtitle">Update your display name, username, bio, and profile picture.</p>
+    </div>
+
+    {% if messages %}
+      <div class="sb-form-alert is-visible" role="alert">
+        {% for message in messages %}
+          <div>{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if form.non_field_errors or profile_form.non_field_errors %}
+      <div class="sb-form-alert is-visible" role="alert">
+        {{ form.non_field_errors }}
+        {{ profile_form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <form action="" method="POST" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+
+      <div class="sb-form-group">
+        <label class="sb-form-label" for="{{ profile_form.avatar.id_for_label }}">Profile picture</label>
+        <div class="sb-avatar-upload-row">
+          <div class="sb-avatar-preview" id="settingsAvatarPreview">
+            {% if request.user.profile.avatar %}
+              <img src="{{ request.user.profile.avatar.url }}" alt="{{ request.user.username }}" />
+            {% else %}
+              {{ request.user.username|slice:":2"|upper }}
+            {% endif %}
+          </div>
+          <input
+            type="file"
+            id="{{ profile_form.avatar.id_for_label }}"
+            name="{{ profile_form.avatar.html_name }}"
+            accept="image/*"
+            class="sb-file-input"
+          />
+        </div>
+        {% if profile_form.avatar.errors %}
+          <div class="sb-field-error is-visible">
+            {% for err in profile_form.avatar.errors %}{{ err }}{% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="sb-form-group sb-django-field">
+        <label class="sb-form-label" for="{{ profile_form.name.id_for_label }}">Display name</label>
+        {{ profile_form.name }}
+        {% if profile_form.name.errors %}
+          <div class="sb-field-error is-visible">
+            {% for err in profile_form.name.errors %}{{ err }}{% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      {% for field in form %}
+        <div class="sb-form-group sb-django-field">
+          <label class="sb-form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <div class="sb-field-error is-visible">
+              {% for err in field.errors %}{{ err }}{% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <div class="sb-form-group sb-django-field">
+        <label class="sb-form-label" for="{{ profile_form.bio.id_for_label }}">Bio</label>
+        {{ profile_form.bio }}
+        {% if profile_form.bio.errors %}
+          <div class="sb-field-error is-visible">
+            {% for err in profile_form.bio.errors %}{{ err }}{% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="sb-settings-actions">
+        <a class="sb-btn-cancel" href="{% url 'user-profile' request.user.id %}">Cancel</a>
+        <button class="sb-btn-primary" type="submit">Save changes</button>
+      </div>
+    </form>
+  </div>
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="{% static 'js/home.js' %}"></script>
+  <script>
+    (function () {
+      const input = document.getElementById("{{ profile_form.avatar.id_for_label }}");
+      const preview = document.getElementById("settingsAvatarPreview");
+      if (input && preview) {
+        input.addEventListener("change", function () {
+          const file = input.files && input.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            preview.innerHTML = '<img src="' + ev.target.result + '" alt="Avatar preview" />';
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+    })();
+  </script>
 {% endblock %}

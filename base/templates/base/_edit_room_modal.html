@@ -1,0 +1,81 @@
+<div class="sb-modal-backdrop" id="editRoomModalBackdrop" aria-hidden="true">
+  <div class="sb-modal" role="dialog" aria-modal="true" aria-labelledby="editRoomModalTitle">
+    <button type="button" class="sb-modal__close" id="closeEditRoomModalBtn" aria-label="Close modal">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 6 6 18"/>
+        <path d="m6 6 12 12"/>
+      </svg>
+    </button>
+
+    <h2 class="sb-modal__title" id="editRoomModalTitle">Edit study room</h2>
+    <p class="sb-modal__subtitle">Update your room name, topic, or description.</p>
+
+    <div class="sb-form-alert" id="editRoomFormAlert" role="alert"></div>
+
+    <form id="editRoomForm" method="POST" action="{% url 'update-room' room.id %}" novalidate>
+      {% csrf_token %}
+
+      <div class="sb-form-group">
+        <label class="sb-form-label" for="editRoomName">Room name</label>
+        <input
+          type="text"
+          id="editRoomName"
+          name="name"
+          class="sb-form-input"
+          value="{{ room.name }}"
+          maxlength="200"
+          required
+        />
+        <div class="sb-field-error" id="errorEditRoomName"></div>
+      </div>
+
+      <div class="sb-form-group">
+        <label class="sb-form-label" for="editRoomTopic">Topic</label>
+        <div class="sb-topic-input-wrap">
+          <input
+            type="text"
+            id="editRoomTopic"
+            name="topic"
+            class="sb-form-input"
+            list="editRoomTopicList"
+            value="{{ room.topic.name|default:'' }}"
+            placeholder="Select or enter a topic"
+            maxlength="200"
+            autocomplete="off"
+            required
+          />
+          <span class="sb-topic-chevron" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </span>
+          <datalist id="editRoomTopicList">
+            {% for topic in all_topics %}
+              <option value="{{ topic.name }}">{{ topic.name }}</option>
+            {% endfor %}
+          </datalist>
+        </div>
+        <div class="sb-field-error" id="errorEditRoomTopic"></div>
+      </div>
+
+      <div class="sb-form-group">
+        <label class="sb-form-label" for="editRoomDescription">Room description</label>
+        <textarea
+          id="editRoomDescription"
+          name="description"
+          class="sb-form-textarea"
+          rows="3"
+          placeholder="What will you be studying or working on?"
+        >{{ room.description|default:'' }}</textarea>
+        <div class="sb-field-error" id="errorEditRoomDescription"></div>
+      </div>
+
+      <div class="sb-modal__footer">
+        <button type="button" class="sb-btn-cancel" id="cancelEditRoomBtn">Cancel</button>
+        <button type="submit" class="sb-btn-primary" id="submitEditRoomBtn">
+          <span id="submitEditRoomLabel">Save changes</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

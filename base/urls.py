@@ -38,6 +38,6 @@ urlpatterns = [
     path('delete-room/<str:pk>', views.deleteRoom, name="delete-room"),
     path('delete-message/<str:pk>', views.deleteMessage, name="delete-message"),
     path('update-user/', views.updateUser, name="update-user"),
-    path('topics/', views.topicsPage, name="topics"),
+    path('search-suggestions/', views.searchSuggestions, name="search-suggestions"),
     path('activity/', views.activityPage, name="activity"),
 ]

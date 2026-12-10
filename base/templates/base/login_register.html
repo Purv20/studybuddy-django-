@@ -1,117 +1,139 @@
 {% extends 'main.html' %}
+{% load static %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'styles/home.css' %}" />
+  <link rel="stylesheet" href="{% static 'styles/auth.css' %}" />
+{% endblock %}
+
+{% block body_attrs %} class="sb-home"{% endblock %}
+
+{% block navbar %}
+  {% include 'base/_home_navbar.html' %}
+{% endblock %}
+
+{% block flash_messages %}{% endblock %}
+
 {% block content %}
-    <main class="auth layout">
-
+<main class="sb-auth-shell">
+  <div class="sb-auth-card">
     {% if page == 'login' %}
-    <div class="container">
-      <div class="layout__box">
-        <div class="layout__boxHeader">
-          <div class="layout__boxTitle">
-            <h3>Login</h3>
-          </div>
+      <div class="sb-auth-header">
+        <div class="sb-eyebrow">
+          <span class="sb-dot" aria-hidden="true"></span>
+          <span>Welcome back</span>
         </div>
-        <div class="layout__body">
-          <h2 class="auth__tagline">Find your study partner</h2>
-
-          <form class="form" action="" method="POST">
-            {% csrf_token %}
-            <div class="form__group form__group">
-              <label for="room_name">Username</label>
-              <input id="username" name="username" type="text" placeholder="e.g. dennis_ivy" />
-            </div>
-            <div class="form__group">
-              <label for="password">Password</label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"
-              />
-            </div>
-
-            <div class="auth__forgot">
-              <a href="{% url 'password_reset' %}" class="btn--link">Forgot password?</a>
-            </div>
-
-            <button class="btn btn--main" type="submit">
-              <svg
-                version="1.1"
-                xmlns="http://www.w3.org/2000/svg"
-                width="32"
-                height="32"
-                viewBox="0 0 32 32"
-              >
-                <title>lock</title>
-                <path
-                  d="M27 12h-1v-2c0-5.514-4.486-10-10-10s-10 4.486-10 10v2h-1c-0.553 0-1 0.447-1 1v18c0 0.553 0.447 1 1 1h22c0.553 0 1-0.447 1-1v-18c0-0.553-0.447-1-1-1zM8 10c0-4.411 3.589-8 8-8s8 3.589 8 8v2h-16v-2zM26 30h-20v-16h20v16z"
-                ></path>
-                <path
-                  d="M15 21.694v4.306h2v-4.306c0.587-0.348 1-0.961 1-1.694 0-1.105-0.895-2-2-2s-2 0.895-2 2c0 0.732 0.413 1.345 1 1.694z"
-                ></path>
-              </svg>
-
-              Login
-            </button>
-          </form>
-
-          <div class="auth__action">
-            <p>Haven't signed up yet?</p>
-            <a href="{% url 'register' %}" class="btn btn--link">Sign Up</a>
-          </div>
-        </div>
+        <h1 class="sb-auth-title">Sign in to StudyBuddy</h1>
+        <p class="sb-auth-subtitle">Find your study partner and pick up where you left off.</p>
       </div>
-    </div>
-    </main>
+
+      {% if messages %}
+        <div class="sb-form-alert is-visible" role="alert">
+          {% for message in messages %}
+            <div>{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form action="" method="POST" novalidate>
+        {% csrf_token %}
+        <div class="sb-form-group">
+          <label class="sb-form-label" for="username">Username</label>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            class="sb-form-input"
+            placeholder="e.g. purvv"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="sb-form-group">
+          <div class="sb-auth-label-row">
+            <label class="sb-form-label" for="password">Password</label>
+            <a href="{% url 'password_reset' %}" class="sb-auth-link">Forgot password?</a>
+          </div>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            class="sb-form-input"
+            placeholder="••••••••"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <button class="sb-btn-primary sb-btn-full" type="submit">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span>Login</span>
+        </button>
+      </form>
+
+      <div class="sb-auth-footer">
+        <span>Haven't signed up yet?</span>
+        <a href="{% url 'register' %}" class="sb-auth-link">Sign Up</a>
+      </div>
     {% else %}
-    <div class="container">
-      <div class="layout__box">
-        <div class="layout__boxHeader">
-          <div class="layout__boxTitle">
-            <h3>Register</h3>
-          </div>
+      <div class="sb-auth-header">
+        <div class="sb-eyebrow">
+          <span class="sb-dot" aria-hidden="true"></span>
+          <span>Join the community</span>
         </div>
-        <div class="layout__body">
-          <h2 class="auth__tagline">Find your study partner</h2>
-
-          <form class="form" action="" method="POST">
-            {% csrf_token %}
-
-            {% for field in form %}
-            <div class="form__group form__group">
-              <label for="room_name">{{field.label}}</label>
-             {{field}}
-            </div>
-            {% endfor %}
-
-
-
-            <button class="btn btn--main" type="submit">
-              <svg
-                version="1.1"
-                xmlns="http://www.w3.org/2000/svg"
-                width="32"
-                height="32"
-                viewBox="0 0 32 32"
-              >
-                <title>lock</title>
-                <path
-                  d="M27 12h-1v-2c0-5.514-4.486-10-10-10s-10 4.486-10 10v2h-1c-0.553 0-1 0.447-1 1v18c0 0.553 0.447 1 1 1h22c0.553 0 1-0.447 1-1v-18c0-0.553-0.447-1-1-1zM8 10c0-4.411 3.589-8 8-8s8 3.589 8 8v2h-16v-2zM26 30h-20v-16h20v16z"
-                ></path>
-                <path
-                  d="M15 21.694v4.306h2v-4.306c0.587-0.348 1-0.961 1-1.694 0-1.105-0.895-2-2-2s-2 0.895-2 2c0 0.732 0.413 1.345 1 1.694z"
-                ></path>
-              </svg>
-
-              Register
-            </button>
-          </form>
-
-          <div class="auth__action">
-            <p>Already signed up?</p>
-            <a href="{% url 'login' %}" class="btn btn--link">Login</a>
-          </div>
-        </div>
+        <h1 class="sb-auth-title">Create your account</h1>
+        <p class="sb-auth-subtitle">Join focused study rooms, ask questions, and learn together.</p>
       </div>
-    </div>
+
+      {% if messages %}
+        <div class="sb-form-alert is-visible" role="alert">
+          {% for message in messages %}
+            <div>{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form action="" method="POST" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="sb-form-group sb-django-field">
+            <label class="sb-form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <div class="sb-field-error is-visible">
+                {% for err in field.errors %}{{ err }}{% if not forloop.last %} {% endif %}{% endfor %}
+              </div>
+            {% endif %}
+            {% if field.help_text %}
+              <div class="sb-field-help">{{ field.help_text|safe }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+
+        <button class="sb-btn-primary sb-btn-full" type="submit">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <line x1="19" x2="19" y1="8" y2="14"/>
+            <line x1="22" x2="16" y1="11" y2="11"/>
+          </svg>
+          <span>Register</span>
+        </button>
+      </form>
+
+      <div class="sb-auth-footer">
+        <span>Already signed up?</span>
+        <a href="{% url 'login' %}" class="sb-auth-link">Login</a>
+      </div>
     {% endif %}
+  </div>
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="{% static 'js/home.js' %}"></script>
 {% endblock %}

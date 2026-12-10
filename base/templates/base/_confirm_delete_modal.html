@@ -1,0 +1,38 @@
+<div class="sb-modal-backdrop sb-modal-backdrop--confirm" id="confirmDeleteModalBackdrop" aria-hidden="true">
+  <div class="sb-modal sb-modal--sm" role="dialog" aria-modal="true" aria-labelledby="confirmDeleteModalTitle" aria-describedby="confirmDeleteModalDesc">
+    <button type="button" class="sb-modal__close" id="closeConfirmDeleteModalBtn" aria-label="Cancel deletion">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 6 6 18"/>
+        <path d="m6 6 12 12"/>
+      </svg>
+    </button>
+
+    <div class="sb-modal__danger-icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 6h18"/>
+        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+        <line x1="10" x2="10" y1="11" y2="17"/>
+        <line x1="14" x2="14" y1="11" y2="17"/>
+      </svg>
+    </div>
+
+    <h2 class="sb-modal__title" id="confirmDeleteModalTitle">Delete item?</h2>
+    <p class="sb-modal__subtitle sb-modal__subtitle--tight" id="confirmDeleteModalDesc">
+      This action cannot be undone.
+    </p>
+
+    <div class="sb-delete-preview" id="confirmDeletePreview" hidden></div>
+    <div class="sb-form-alert" id="confirmDeleteAlert" role="alert"></div>
+
+    <form id="confirmDeleteForm" method="POST" action="">
+      {% csrf_token %}
+      <div class="sb-modal__footer">
+        <button type="button" class="sb-btn-cancel" id="cancelConfirmDeleteBtn">Cancel</button>
+        <button type="submit" class="sb-btn-danger" id="submitConfirmDeleteBtn">
+          <span id="submitConfirmDeleteLabel">Delete</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

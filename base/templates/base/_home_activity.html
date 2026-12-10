@@ -50,7 +50,7 @@
     {% elif room_messages %}
       <div class="sb-activity-list">
         {% for message in room_messages %}
-        <div class="sb-activity-item">
+        <div class="sb-activity-item" data-message-id="{{ message.id }}">
           <a href="{% url 'user-profile' message.user.id %}" class="sb-avatar sb-avatar--sm" aria-label="{{ message.user.username }}">
             {% if message.user.profile.avatar %}
               <img src="{{ message.user.profile.avatar.url }}" alt="{{ message.user.username }}" />
@@ -67,12 +67,22 @@
                 <span class="sb-activity-item__time">{{ message.created|timesince }} ago</span>
               </div>
               {% if request.user == message.user %}
-              <a href="{% url 'delete-message' message.id %}" class="sb-activity-item__delete" title="Delete message" aria-label="Delete message">
+              <button
+                type="button"
+                class="sb-activity-item__delete sb-btn-reset"
+                data-delete-url="{% url 'delete-message' message.id %}"
+                data-delete-type="message"
+                data-delete-title="Delete message?"
+                data-delete-item="{{ message.body|truncatechars:80 }}"
+                data-delete-target="[data-message-id='{{ message.id }}']"
+                title="Delete message"
+                aria-label="Delete message"
+              >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M18 6 6 18"/>
                   <path d="m6 6 12 12"/>
                 </svg>
-              </a>
+              </button>
               {% endif %}
             </div>
             <p class="sb-activity-item__body">{{ message.body|truncatechars:140 }}</p>

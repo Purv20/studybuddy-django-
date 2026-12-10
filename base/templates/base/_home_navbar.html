@@ -12,7 +12,7 @@
         <span class="sb-brand__text">StudyBuddy</span>
       </a>
 
-      <form class="sb-search" method="GET" action="{% url 'home' %}">
+      <form class="sb-search" method="GET" action="{% url 'home' %}" data-suggestions-url="{% url 'search-suggestions' %}">
         {% if sort and sort != 'active' %}
           <input type="hidden" name="sort" value="{{ sort }}" />
         {% endif %}
@@ -24,12 +24,18 @@
         </span>
         <input
           class="sb-search__input"
+          id="sbMainSearchInput"
           type="search"
           name="q"
           value="{{ q }}"
           placeholder="Search topics, rooms, people.."
           aria-label="Search topics, rooms, people"
+          aria-autocomplete="list"
+          aria-controls="sbSearchDropdown"
+          aria-expanded="false"
+          autocomplete="off"
         />
+        <div class="sb-search-dropdown" id="sbSearchDropdown" role="listbox" hidden></div>
       </form>
     </div>
 
@@ -42,14 +48,14 @@
       {% if request.user.is_authenticated %}
       <div class="sb-user-menu">
         <button type="button" class="sb-user-trigger" id="sbUserMenuBtn" aria-expanded="false" aria-haspopup="true">
-          <span class="sb-avatar sb-avatar--xs">
+          <span class="sb-avatar sb-avatar--xs" id="sbNavUserAvatar">
             {% if request.user.profile.avatar %}
               <img src="{{ request.user.profile.avatar.url }}" alt="{{ request.user.username }}" />
             {% else %}
               {{ request.user.username|slice:":2"|upper }}
             {% endif %}
           </span>
-          <span>{{ request.user.username }}</span>
+          <span id="sbNavUserName">{{ request.user.username }}</span>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="m6 9 6 6 6-6"/>
           </svg>
