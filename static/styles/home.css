@@ -1,6 +1,13 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 
+html:has(body.sb-home) {
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: #252932 #0d0f12;
+}
+
 body.sb-home {
+  color-scheme: dark;
   background-color: #0d0f12;
   color: #e2e8f0;
   font-family: "Inter", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -14,6 +21,36 @@ body.sb-home {
 body.sb-home a {
   color: inherit;
   text-decoration: none;
+}
+
+/* ========== Dark Theme Scrollbars ========== */
+body.sb-home,
+body.sb-home * {
+  scrollbar-width: thin;
+  scrollbar-color: #252932 #0d0f12;
+}
+
+body.sb-home::-webkit-scrollbar,
+body.sb-home *::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+body.sb-home::-webkit-scrollbar-track,
+body.sb-home *::-webkit-scrollbar-track {
+  background: #0d0f12;
+}
+
+body.sb-home::-webkit-scrollbar-thumb,
+body.sb-home *::-webkit-scrollbar-thumb {
+  background-color: #252932;
+  border-radius: 999px;
+  border: 1px solid #0d0f12;
+}
+
+body.sb-home::-webkit-scrollbar-thumb:hover,
+body.sb-home *::-webkit-scrollbar-thumb:hover {
+  background-color: #384150;
 }
 
 /* ========== Top Header ========== */
@@ -1126,7 +1163,66 @@ body.sb-home a.sb-btn-primary {
   cursor: not-allowed;
 }
 
-/* ========== Expandable Topics Panel ========== */
+/* ========== Browse Topics Header & Search ========== */
+.sb-topics-section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sb-topics-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 0 2px;
+}
+
+.sb-topics-search-toggle {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #8b949e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.sb-topics-search-toggle:hover {
+  color: #f8fafc;
+  background-color: #14171d;
+  border-color: #222630;
+}
+
+.sb-topics-search-toggle[aria-expanded="true"] {
+  color: #f8fafc;
+  background-color: #181c24;
+  border-color: #262b35;
+}
+
+.sb-topics-search-toggle[aria-expanded="false"] .sb-icon-close,
+.sb-topics-search-toggle[aria-expanded="true"] .sb-icon-search {
+  display: none;
+}
+
+.sb-topics-filter--top {
+  margin-bottom: 10px;
+}
+
+.sb-topics-filter--top[hidden] {
+  display: none;
+}
+
+.sb-topics-scroll-list {
+  max-height: calc(100vh - 280px);
+  overflow-y: auto;
+}
+
 .sb-topic-more {
   background: transparent;
   border: none;
@@ -1135,6 +1231,10 @@ body.sb-home a.sb-btn-primary {
   cursor: pointer;
   justify-content: space-between;
   border-radius: 8px;
+}
+
+.sb-topic-more[hidden] {
+  display: none;
 }
 
 .sb-topic-more:hover {

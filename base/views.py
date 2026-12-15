@@ -71,8 +71,9 @@ def registerPage(request):
     return render(request, 'base/login_register.html', {'form': form})
 
 def _get_sidebar_topics_context(request_user):
-    topics = Topic.objects.annotate(room_count=Count('room')).order_by('-room_count', 'name')[:5]
-    all_topics = Topic.objects.annotate(room_count=Count('room')).order_by('name')
+    all_topics = list(Topic.objects.annotate(room_count=Count('room')).order_by('-room_count', 'name'))
+    topics = all_topics[:5]
+    remaining_topics = all_topics[5:]
     total_rooms_count = Room.objects.count()
     if request_user.is_authenticated:
         joined_rooms_count = Room.objects.filter(participants=request_user).distinct().count()
@@ -80,6 +81,7 @@ def _get_sidebar_topics_context(request_user):
         joined_rooms_count = 0
     return {
         'topics': topics,
+        'remaining_topics': remaining_topics,
         'all_topics': all_topics,
         'total_rooms_count': total_rooms_count,
         'joined_rooms_count': joined_rooms_count,

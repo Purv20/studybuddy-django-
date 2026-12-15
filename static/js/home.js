@@ -283,14 +283,104 @@
     el.classList.toggle("is-visible", Boolean(msg));
   }
 
-  // ========== Expandable Topics Panel (Desktop & Mobile) ==========
-  function initExpandableTopicsPanel({ toggleBtnId, panelId, closeBtnId, filterInputId, listId, emptyId }) {
-    const toggleBtn = document.getElementById(toggleBtnId);
-    const panel = document.getElementById(panelId);
-    const closeBtn = document.getElementById(closeBtnId);
-    const filterInput = document.getElementById(filterInputId);
-    const list = document.getElementById(listId);
-    const emptyState = document.getElementById(emptyId);
+  // ========== Desktop Browse Topics: Independent Expand & Search ==========
+  (function initDesktopBrowseTopics() {
+    const section = document.getElementById("sbBrowseTopicsSection");
+    if (!section) return;
+
+    const list = document.getElementById("sbBrowseTopicsList");
+    const allRoomsItem = document.getElementById("sbAllRoomsItem");
+    const moreBtn = document.getElementById("sbMoreTopicsBtn");
+    const moreLabel = document.getElementById("sbMoreTopicsLabel");
+    const searchToggleBtn = document.getElementById("sbTopicsSearchToggleBtn");
+    const searchWrap = document.getElementById("sbTopicsSearchWrap");
+    const filterInput = document.getElementById("sbTopicFilterInput");
+    const emptyState = document.getElementById("sbTopicsEmpty");
+    const iconSearch = searchToggleBtn ? searchToggleBtn.querySelector(".sb-icon-search") : null;
+    const iconClose = searchToggleBtn ? searchToggleBtn.querySelector(".sb-icon-close") : null;
+
+    let isExpanded = false;
+    let isSearchOpen = false;
+
+    function renderTopicsState() {
+      if (!list) return;
+      const query = isSearchOpen && filterInput ? filterInput.value.trim().toLowerCase() : "";
+      const isFiltering = query.length > 0;
+      const items = list.querySelectorAll(".sb-topic-filter-item");
+      let visibleCount = 0;
+
+      if (allRoomsItem) {
+        allRoomsItem.hidden = isFiltering;
+      }
+
+      items.forEach((item) => {
+        if (isFiltering) {
+          const name = item.dataset.topicName || "";
+          const matches = name.includes(query);
+          item.hidden = !matches;
+          if (matches) visibleCount += 1;
+        } else {
+          const isExtra = item.dataset.extra === "true";
+          const shouldShow = !isExtra || isExpanded;
+          item.hidden = !shouldShow;
+          if (shouldShow) visibleCount += 1;
+        }
+      });
+
+      if (emptyState) {
+        emptyState.hidden = !(isFiltering && visibleCount === 0);
+      }
+
+      if (moreBtn) {
+        moreBtn.hidden = isFiltering;
+        moreBtn.setAttribute("aria-expanded", String(isExpanded));
+        if (moreLabel) {
+          moreLabel.textContent = isExpanded ? "Show less" : "More topics";
+        }
+      }
+    }
+
+    if (moreBtn) {
+      moreBtn.addEventListener("click", () => {
+        isExpanded = !isExpanded;
+        renderTopicsState();
+      });
+    }
+
+    if (searchToggleBtn && searchWrap && filterInput) {
+      searchToggleBtn.addEventListener("click", () => {
+        isSearchOpen = !isSearchOpen;
+        searchWrap.hidden = !isSearchOpen;
+        searchToggleBtn.setAttribute("aria-expanded", String(isSearchOpen));
+        searchToggleBtn.setAttribute(
+          "aria-label",
+          isSearchOpen ? "Close topic search" : "Search topics"
+        );
+        if (iconSearch) iconSearch.hidden = isSearchOpen;
+        if (iconClose) iconClose.hidden = !isSearchOpen;
+
+        if (isSearchOpen) {
+          setTimeout(() => filterInput.focus(), 20);
+        } else {
+          filterInput.value = "";
+          renderTopicsState();
+        }
+      });
+
+      filterInput.addEventListener("input", renderTopicsState);
+    }
+
+    renderTopicsState();
+  })();
+
+  // ========== Mobile Expandable Topics Panel ==========
+  function initMobileTopicsPanel() {
+    const toggleBtn = document.getElementById("sbMobileTopicsBtn");
+    const panel = document.getElementById("sbMobileTopicsPanel");
+    const closeBtn = document.getElementById("sbMobileCloseTopicsBtn");
+    const filterInput = document.getElementById("sbMobileTopicFilterInput");
+    const list = document.getElementById("sbMobileTopicsList");
+    const emptyState = document.getElementById("sbMobileTopicsEmpty");
 
     if (!toggleBtn || !panel) return;
 
@@ -351,23 +441,7 @@
     }
   }
 
-  initExpandableTopicsPanel({
-    toggleBtnId: "sbMoreTopicsBtn",
-    panelId: "sbAllTopicsPanel",
-    closeBtnId: "sbCloseTopicsBtn",
-    filterInputId: "sbTopicFilterInput",
-    listId: "sbAllTopicsList",
-    emptyId: "sbTopicsEmpty",
-  });
-
-  initExpandableTopicsPanel({
-    toggleBtnId: "sbMobileTopicsBtn",
-    panelId: "sbMobileTopicsPanel",
-    closeBtnId: "sbMobileCloseTopicsBtn",
-    filterInputId: "sbMobileTopicFilterInput",
-    listId: "sbMobileTopicsList",
-    emptyId: "sbMobileTopicsEmpty",
-  });
+  initMobileTopicsPanel();
 
   // ========== Dynamic Main Search Suggestions ==========
   const searchInput = document.getElementById("sbMainSearchInput");

@@ -451,12 +451,24 @@ class HomepageTopicsAndSearchTests(TestCase):
         )
 
     def test_homepage_has_expandable_topics_and_no_old_topics_route(self):
+        for name in ['Python', 'Django', 'React', 'C++', 'Algorithms', 'Databases']:
+            Topic.objects.create(name=name)
+
         response = self.client.get(reverse('home'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'sbMoreTopicsBtn')
-        self.assertContains(response, 'sbAllTopicsPanel')
+        self.assertContains(response, 'sbBrowseTopicsList')
+        self.assertContains(response, 'sbTopicsSearchToggleBtn')
+        self.assertContains(response, 'sbTopicsSearchWrap')
         self.assertContains(response, 'sbTopicFilterInput')
         self.assertContains(response, 'Machine learning')
+
+        html = response.content.decode()
+        sidebar_start = html.index('id="sbBrowseTopicsList"')
+        sidebar_end = html.index('id="sbTopicsEmpty"')
+        sidebar_html = html[sidebar_start:sidebar_end]
+        self.assertEqual(sidebar_html.count('data-topic-name="machine learning"'), 1)
+        self.assertEqual(sidebar_html.count('data-topic-name="databases"'), 1)
 
         old_topics = self.client.get('/topics/')
         self.assertEqual(old_topics.status_code, 404)
