@@ -1,0 +1,84 @@
+<div class="sb-modal-backdrop" id="createRoomModalBackdrop" aria-hidden="true">
+  <div class="sb-modal" role="dialog" aria-modal="true" aria-labelledby="createRoomModalTitle">
+    <button type="button" class="sb-modal__close" id="closeCreateRoomModalBtn" aria-label="Close modal">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 6 6 18"/>
+        <path d="m6 6 12 12"/>
+      </svg>
+    </button>
+
+    <h2 class="sb-modal__title" id="createRoomModalTitle">Start a study room</h2>
+    <p class="sb-modal__subtitle">Give your room a clear topic so the right people can find it.</p>
+
+    <div class="sb-form-alert" id="createRoomFormAlert" role="alert"></div>
+
+    <form id="createRoomForm" method="POST" action="{% url 'create-room' %}" novalidate>
+      {% csrf_token %}
+
+      <div class="sb-form-group">
+        <label class="sb-form-label" for="modalRoomName">Room name</label>
+        <input
+          type="text"
+          id="modalRoomName"
+          name="name"
+          class="sb-form-input"
+          placeholder="e.g. Reviewing linear algebra together"
+          maxlength="200"
+          required
+        />
+        <div class="sb-field-error" id="errorRoomName"></div>
+      </div>
+
+      <div class="sb-form-group">
+        <label class="sb-form-label" for="modalRoomTopic">Topic</label>
+        <div class="sb-topic-input-wrap">
+          <input
+            type="text"
+            id="modalRoomTopic"
+            name="topic"
+            class="sb-form-input"
+            list="modalTopicList"
+            placeholder="Select or enter a topic"
+            maxlength="200"
+            autocomplete="off"
+            required
+          />
+          <span class="sb-topic-chevron" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </span>
+          <datalist id="modalTopicList">
+            {% for topic in all_topics %}
+              <option value="{{ topic.name }}">{{ topic.name }}</option>
+            {% endfor %}
+          </datalist>
+        </div>
+        <div class="sb-field-error" id="errorRoomTopic"></div>
+      </div>
+
+      <div class="sb-form-group">
+        <label class="sb-form-label" for="modalRoomDescription">Room description</label>
+        <textarea
+          id="modalRoomDescription"
+          name="description"
+          class="sb-form-textarea"
+          rows="3"
+          placeholder="What will you be studying or working on?"
+        ></textarea>
+        <div class="sb-field-error" id="errorRoomDescription"></div>
+      </div>
+
+      <div class="sb-modal__footer">
+        <button type="button" class="sb-btn-cancel" id="cancelCreateRoomBtn">Cancel</button>
+        <button type="submit" class="sb-btn-primary" id="submitCreateRoomBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"/>
+            <path d="M12 5v14"/>
+          </svg>
+          <span id="submitCreateRoomLabel">Create room</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

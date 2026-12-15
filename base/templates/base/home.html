@@ -1,73 +1,159 @@
 {% extends 'main.html' %}
+{% load static %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'styles/home.css' %}" />
+{% endblock %}
+
+{% block body_attrs %} class="sb-home"{% endblock %}
+
+{% block navbar %}
+  {% include 'base/_home_navbar.html' %}
+{% endblock %}
 
 {% block content %}
+<div class="sb-layout">
+  {% include 'base/_home_sidebar.html' %}
 
-    <main class="layout layout--3">
-      <div class="container">
+  <main class="sb-main">
+    <div class="sb-mobile-filters">
+      <button type="button" class="sb-mobile-chip" id="sbMobileTopicsBtn" aria-expanded="false" aria-controls="sbMobileTopicsPanel">Browse Topics</button>
+      <a class="sb-mobile-chip" href="{% url 'activity' %}">Recent Activities</a>
+    </div>
 
-        <!-- Topics Start -->
-        {% include 'base/topics_component.html' %}
-        
-        <!-- Topics End -->
-
-        <!-- Room List Start -->
-        <div class="roomList">
-          <div class="mobile-menu">
-            <form action={% url 'home' %} method="GET" class="header__search">
-              <label>
-                <svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-                  <title>search</title>
-                  <path
-                    d="M32 30.586l-10.845-10.845c1.771-2.092 2.845-4.791 2.845-7.741 0-6.617-5.383-12-12-12s-12 5.383-12 12c0 6.617 5.383 12 12 12 2.949 0 5.649-1.074 7.741-2.845l10.845 10.845 1.414-1.414zM12 22c-5.514 0-10-4.486-10-10s4.486-10 10-10c5.514 0 10 4.486 10 10s-4.486 10-10 10z"
-                  ></path>
-                </svg>
-                <input name="q" placeholder="Search for posts" />
-              </label>
-            </form>
-            <div class="mobile-menuItems">
-              <a class="btn btn--main btn--pill" href="{% url 'topics' %}">Browse Topics</a>
-              <a class="btn btn--main btn--pill" href="{% url 'activity' %}">Recent Activities</a>
-            </div>
-          </div>
-          <div class="roomList__header">
-            <div>
-              <h2>Study Room</h2>
-              <p>{{room_count}} Rooms available</p>
-            </div>
-
-            <a class="btn btn--main" href="{% url 'create-room' %}">
-              <svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-                <title>add</title>
-                <path
-                  d="M16.943 0.943h-1.885v14.115h-14.115v1.885h14.115v14.115h1.885v-14.115h14.115v-1.885h-14.115v-14.115z"
-                ></path>
-              </svg>
-              Create Room
-            </a>
-          </div>
-
-          {% include 'base/feed_component.html' %}
-
-          {% if rooms.has_other_pages %}
-          <div class="pagination" style="display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 2rem;">
-            {% if rooms.has_previous %}
-              <a class="btn btn--dark" href="?page={{ rooms.previous_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}">Previous</a>
-            {% endif %}
-            <span>Page {{ rooms.number }} of {{ rooms.paginator.num_pages }}</span>
-            {% if rooms.has_next %}
-              <a class="btn btn--dark" href="?page={{ rooms.next_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}">Next</a>
-            {% endif %}
-          </div>
-          {% endif %}
-
-        </div>
-        <!-- Room List End -->
-
-        <!-- Activities Start -->
-        {% include 'base/activity_component.html' %}
-        <!-- Activities End -->
+    <div class="sb-topics-expanded sb-topics-expanded--mobile" id="sbMobileTopicsPanel" hidden>
+      <div class="sb-topics-expanded__header">
+        <span class="sb-section-label sb-section-label--inline">Browse Topics</span>
+        <button type="button" class="sb-topics-expanded__close" id="sbMobileCloseTopicsBtn" aria-label="Close topics">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
       </div>
-    </main>
+      <div class="sb-topics-filter">
+        <span class="sb-topics-filter__icon" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+        </span>
+        <input
+          type="search"
+          id="sbMobileTopicFilterInput"
+          class="sb-topics-filter__input"
+          placeholder="Filter topics..."
+          aria-label="Filter topics"
+          autocomplete="off"
+        />
+      </div>
+      <ul class="sb-topic-list sb-topics-expanded__list" id="sbMobileTopicsList">
+        {% for topic in all_topics %}
+        <li class="sb-topic-filter-item" data-topic-name="{{ topic.name|lower }}">
+          <a href="{% url 'home' %}?q={{ topic.name|urlencode }}{% if sort and sort != 'active' %}&sort={{ sort }}{% endif %}" class="sb-topic-item {% if q|lower == topic.name|lower %}active{% endif %}">
+            <span class="sb-topic-item__left">
+              <span class="sb-topic-item__name">{{ topic.name }}</span>
+            </span>
+            <span class="sb-topic-count">{{ topic.room_count }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      <div class="sb-topics-empty" id="sbMobileTopicsEmpty" hidden>No topics found</div>
+    </div>
 
+    <div class="sb-hero">
+      <div>
+        <div class="sb-eyebrow">
+          <span class="sb-dot" aria-hidden="true"></span>
+          <span>A good place to begin</span>
+        </div>
+        <h1 class="sb-title">Explore study rooms</h1>
+        <p class="sb-subtitle">Find a focused group, share a question, make a little progress.</p>
+      </div>
 
-    {% endblock %}
+      {% if request.user.is_authenticated %}
+        <button type="button" class="sb-btn-primary" id="openCreateRoomModalBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"/>
+            <path d="M12 5v14"/>
+          </svg>
+          Start a room
+        </button>
+      {% else %}
+        <a href="{% url 'login' %}?next={% url 'home' %}" class="sb-btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"/>
+            <path d="M12 5v14"/>
+          </svg>
+          Start a room
+        </a>
+      {% endif %}
+    </div>
+
+    <div class="sb-toolbar">
+      <div class="sb-stats-line">
+        <strong><span id="sbRoomCount">{{ room_count }}</span> room{{ room_count|pluralize }}</strong>
+        <span> · {{ total_studying_count }} student{{ total_studying_count|pluralize }} studying</span>
+      </div>
+
+      <div class="sb-sort-group" role="group" aria-label="Sort rooms">
+        <a
+          href="?{% if q %}q={{ q|urlencode }}&{% endif %}sort=active"
+          class="sb-sort-btn {% if sort != 'newest' %}active{% endif %}"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+          </svg>
+          Active
+        </a>
+        <a
+          href="?{% if q %}q={{ q|urlencode }}&{% endif %}sort=newest"
+          class="sb-sort-btn {% if sort == 'newest' %}active{% endif %}"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"/>
+            <path d="M7 12h10"/>
+            <path d="M10 18h4"/>
+          </svg>
+          Newest
+        </a>
+      </div>
+    </div>
+
+    <div class="sb-room-list" id="sbRoomList">
+      {% for room in rooms %}
+        {% include 'base/_room_card.html' %}
+      {% empty %}
+        <div class="sb-empty-state" id="sbEmptyState">
+          <p style="margin: 0 0 10px; font-size: 15px; color: #cbd5e1;">No study rooms found{% if q %} for "{{ q }}"{% endif %}.</p>
+          <p style="margin: 0;">Try clearing your search or start a new study room.</p>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if rooms.has_other_pages %}
+    <nav class="sb-pagination" aria-label="Pagination">
+      {% if rooms.has_previous %}
+        <a class="sb-page-btn" href="?page={{ rooms.previous_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if sort and sort != 'active' %}&sort={{ sort }}{% endif %}">Previous</a>
+      {% endif %}
+      <span class="sb-page-info">Page {{ rooms.number }} of {{ rooms.paginator.num_pages }}</span>
+      {% if rooms.has_next %}
+        <a class="sb-page-btn" href="?page={{ rooms.next_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if sort and sort != 'active' %}&sort={{ sort }}{% endif %}">Next</a>
+      {% endif %}
+    </nav>
+    {% endif %}
+  </main>
+
+  {% include 'base/_home_activity.html' %}
+</div>
+
+{% if request.user.is_authenticated %}
+  {% include 'base/_create_room_modal.html' %}
+  {% include 'base/_confirm_delete_modal.html' %}
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="{% static 'js/home.js' %}"></script>
+{% endblock %}

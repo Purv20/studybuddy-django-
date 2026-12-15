@@ -1,0 +1,217 @@
+/* Auth & Settings screens — extends static/styles/home.css */
+
+.sb-auth-shell {
+  min-height: calc(100vh - 58px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 16px 56px;
+}
+
+.sb-auth-card {
+  width: 100%;
+  max-width: 440px;
+  background-color: #12151a;
+  border: 1px solid #1f232b;
+  border-radius: 14px;
+  padding: 32px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.sb-auth-card--wide {
+  max-width: 600px;
+}
+
+.sb-auth-header {
+  margin-bottom: 24px;
+}
+
+.sb-auth-status-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.sb-auth-status-icon--success {
+  background-color: rgba(143, 214, 105, 0.12);
+  border: 1px solid rgba(143, 214, 105, 0.28);
+  color: #8fd669;
+}
+
+.sb-auth-status-icon--danger {
+  background-color: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.28);
+  color: #f87171;
+}
+
+.sb-auth-body-copy {
+  font-size: 13.5px;
+  color: #94a3b8;
+  line-height: 1.55;
+  margin: 0 0 14px;
+}
+
+.sb-auth-body-copy:last-of-type {
+  margin-bottom: 22px;
+}
+
+.sb-auth-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 0 0 6px;
+}
+
+.sb-auth-subtitle {
+  font-size: 13.5px;
+  color: #8b949e;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.sb-auth-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.sb-auth-label-row .sb-form-label {
+  margin-bottom: 0;
+}
+
+.sb-auth-link {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #58b4d1;
+  transition: color 0.15s ease;
+}
+
+.sb-auth-link:hover {
+  color: #7dd3fc;
+  text-decoration: underline;
+}
+
+.sb-btn-full {
+  width: 100%;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.sb-auth-footer {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #1c1f26;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #8b949e;
+}
+
+/* Django rendered form widgets inside auth & settings */
+.sb-django-field input[type="text"],
+.sb-django-field input[type="email"],
+.sb-django-field input[type="password"],
+.sb-django-field input[type="url"],
+.sb-django-field textarea,
+.sb-django-field select {
+  width: 100%;
+  background-color: #0d0f13;
+  border: 1px solid #262b35;
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sb-django-field textarea {
+  resize: vertical;
+  min-height: 92px;
+}
+
+.sb-django-field input:focus,
+.sb-django-field textarea:focus,
+.sb-django-field select:focus {
+  border-color: #5a8f5e;
+  box-shadow: 0 0 0 2px rgba(143, 214, 105, 0.12);
+}
+
+.sb-field-help {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #6e7681;
+  line-height: 1.45;
+}
+
+.sb-field-help ul {
+  margin: 4px 0 0 16px;
+  padding: 0;
+}
+
+.sb-settings-shell {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 28px 16px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sb-settings-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sb-settings-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #1c1f26;
+}
+
+.sb-flash-banner {
+  max-width: 1200px;
+  margin: 12px auto 0;
+  padding: 0 24px;
+}
+
+.sb-flash-banner__item {
+  background: rgba(88, 180, 209, 0.1);
+  border: 1px solid rgba(88, 180, 209, 0.25);
+  color: #bae6fd;
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.sb-flash-banner__item--error {
+  background: rgba(248, 113, 113, 0.1);
+  border-color: rgba(248, 113, 113, 0.3);
+  color: #fca5a5;
+}
+
+@media (max-width: 600px) {
+  .sb-auth-card {
+    padding: 22px 18px;
+  }
+  .sb-auth-title {
+    font-size: 21px;
+  }
+}

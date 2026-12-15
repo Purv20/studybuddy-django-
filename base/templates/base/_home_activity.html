@@ -1,0 +1,110 @@
+<aside class="sb-rightbar" aria-label="Live activity">
+  <section>
+    <div class="sb-widget__header">
+      <h2 class="sb-widget__title">Studying right now</h2>
+      <span class="sb-live-badge">
+        <span class="sb-dot" aria-hidden="true"></span>
+        Live
+      </span>
+    </div>
+
+    <p class="sb-studying-text">
+      <strong>{{ total_studying_count }} student{{ total_studying_count|pluralize }}</strong>
+      {% if total_studying_count == 1 %}is{% else %}are{% endif %} in a room together today.
+    </p>
+
+    {% if studying_users %}
+    <div class="sb-avatar-stack">
+      <div class="sb-avatar-stack__group">
+        {% for student in studying_users %}
+          <span class="sb-avatar" title="{{ student.username }}">
+            {% if student.profile.avatar %}
+              <img src="{{ student.profile.avatar.url }}" alt="{{ student.username }}" />
+            {% else %}
+              {{ student.username|slice:":2"|upper }}
+            {% endif %}
+          </span>
+        {% endfor %}
+      </div>
+      <span class="sb-avatar-stack__label">and plenty more</span>
+    </div>
+    {% endif %}
+  </section>
+
+  <div class="sb-divider"></div>
+
+  <section>
+    <div class="sb-widget__header">
+      <h2 class="sb-widget__title">Fresh conversations</h2>
+      <span style="color: #6e7681; display: inline-flex;" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+      </span>
+    </div>
+
+    {% if not request.user.is_authenticated %}
+      <div class="sb-activity-empty">
+        <a href="{% url 'login' %}" style="color: #8fd669; font-weight: 500;">Sign in</a> to see fresh conversations from rooms you've joined.
+      </div>
+    {% elif room_messages %}
+      <div class="sb-activity-list">
+        {% for message in room_messages %}
+        <div class="sb-activity-item" data-message-id="{{ message.id }}">
+          <a href="{% url 'user-profile' message.user.id %}" class="sb-avatar sb-avatar--sm" aria-label="{{ message.user.username }}">
+            {% if message.user.profile.avatar %}
+              <img src="{{ message.user.profile.avatar.url }}" alt="{{ message.user.username }}" />
+            {% else %}
+              {{ message.user.username|slice:":2"|upper }}
+            {% endif %}
+          </a>
+          <div class="sb-activity-item__content">
+            <div class="sb-activity-item__top">
+              <div class="sb-activity-item__meta">
+                <a href="{% url 'user-profile' message.user.id %}" class="sb-activity-item__author">
+                  {{ message.user.username }}
+                </a>
+                <span class="sb-activity-item__time">{{ message.created|timesince }} ago</span>
+              </div>
+              {% if request.user == message.user %}
+              <button
+                type="button"
+                class="sb-activity-item__delete sb-btn-reset"
+                data-delete-url="{% url 'delete-message' message.id %}"
+                data-delete-type="message"
+                data-delete-title="Delete message?"
+                data-delete-item="{{ message.body|truncatechars:80 }}"
+                data-delete-target="[data-message-id='{{ message.id }}']"
+                title="Delete message"
+                aria-label="Delete message"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 6 6 18"/>
+                  <path d="m6 6 12 12"/>
+                </svg>
+              </button>
+              {% endif %}
+            </div>
+            <p class="sb-activity-item__body">{{ message.body|truncatechars:140 }}</p>
+            <a href="{% url 'room' message.room.id %}" class="sb-activity-item__room">
+              <span>{{ message.room.name }}</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 17 17 7"/>
+                <path d="M7 7h10v10"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="sb-activity-empty">
+        {% if joined_rooms_count == 0 %}
+          Join a study room to see fresh conversations from its participants here.
+        {% else %}
+          No recent messages in your joined rooms yet.
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+</aside>

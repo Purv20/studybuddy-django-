@@ -1,0 +1,99 @@
+<article class="sb-room-card" data-room-id="{{ room.id }}">
+  <div class="sb-room-card__top">
+    <div class="sb-room-card__author">
+      <a href="{% if room.host %}{% url 'user-profile' room.host.id %}{% else %}#{% endif %}" class="sb-avatar" aria-label="{{ room.host.username|default:'User' }}">
+        {% if room.host.profile.avatar %}
+          <img src="{{ room.host.profile.avatar.url }}" alt="{{ room.host.username }}" />
+        {% else %}
+          {{ room.host.username|default:"SB"|slice:":2"|upper }}
+        {% endif %}
+      </a>
+      <div class="sb-author-meta">
+        <a href="{% if room.host %}{% url 'user-profile' room.host.id %}{% else %}#{% endif %}" class="sb-author-name">
+          {% if request.user.is_authenticated and room.host == request.user %}
+            You
+          {% else %}
+            {{ room.host.username|default:"Unknown" }}
+          {% endif %}
+        </a>
+        <span class="sb-author-time">· Active {{ room.updated|timesince }} ago</span>
+        {% if new_cutoff and room.created >= new_cutoff %}
+          <span class="sb-badge-new">New</span>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if request.user.is_authenticated %}
+      {% if request.user in room.participants.all or room.host == request.user %}
+        <a href="{% url 'room' room.id %}" class="sb-join-btn is-joined">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Joined
+        </a>
+      {% else %}
+        <form method="POST" action="{% url 'join-room' room.id %}" class="sb-join-form" data-room-id="{{ room.id }}">
+          {% csrf_token %}
+          <button type="submit" class="sb-join-btn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"/>
+              <path d="M12 5v14"/>
+            </svg>
+            Join room
+          </button>
+        </form>
+      {% endif %}
+    {% else %}
+      <a href="{% url 'room' room.id %}" class="sb-join-btn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14"/>
+          <path d="M12 5v14"/>
+        </svg>
+        Join room
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="sb-room-card__body">
+    <a href="{% url 'room' room.id %}" class="sb-room-title">{{ room.name }}</a>
+    <p class="sb-room-desc">
+      {% if room.description %}
+        {{ room.description }}
+      {% else %}
+        A new space to learn, ask questions, and figure things out together.
+      {% endif %}
+    </p>
+  </div>
+
+  <div class="sb-room-card__footer">
+    <div class="sb-room-metrics">
+      <span class="sb-metric">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span class="sb-room-studying-count">{{ room.participants_count|default:room.participants.count }}</span> studying
+      </span>
+      <span class="sb-metric">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>{{ room.messages_count|default:room.message_set.count }}</span> message{{ room.messages_count|default:room.message_set.count|pluralize }}
+      </span>
+    </div>
+
+    {% if room.topic %}
+    <a href="{% url 'home' %}?q={{ room.topic.name|urlencode }}" class="sb-topic-pill">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" x2="20" y1="9" y2="9"/>
+        <line x1="4" x2="20" y1="15" y2="15"/>
+        <line x1="10" x2="8" y1="3" y2="21"/>
+        <line x1="16" x2="14" y1="3" y2="21"/>
+      </svg>
+      <span>{{ room.topic.name }}</span>
+    </a>
+    {% endif %}
+  </div>
+</article>

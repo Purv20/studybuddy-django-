@@ -1,0 +1,468 @@
+/* Room Detail styles — extends static/styles/home.css */
+
+.sb-room-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  min-height: calc(100vh - 58px);
+}
+
+.sb-room-main {
+  padding: 24px 36px 40px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Top bar */
+.sb-room-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sb-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  background-color: #14171d;
+  border: 1px solid #222630;
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 500;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.sb-back-link:hover {
+  border-color: #384150;
+  background-color: #181c24;
+  color: #ffffff;
+}
+
+.sb-room-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sb-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  background-color: #14171d;
+  border: 1px solid #222630;
+  color: #cbd5e1;
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.sb-action-btn:hover {
+  border-color: #384150;
+  background-color: #181c24;
+  color: #ffffff;
+}
+
+.sb-action-btn--danger:hover {
+  border-color: rgba(248, 113, 113, 0.45);
+  background-color: rgba(248, 113, 113, 0.1);
+  color: #fca5a5;
+}
+
+/* Room Header Card */
+.sb-room-hero-card {
+  background-color: #12151a;
+  border: 1px solid #1f232b;
+  border-radius: 12px;
+  padding: 22px 24px;
+}
+
+.sb-room-hero__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.sb-room-hero__meta-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sb-room-created {
+  font-size: 12.5px;
+  color: #6e7681;
+}
+
+.sb-room-hero__title {
+  font-size: 26px;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+
+.sb-room-hero__desc {
+  font-size: 14px;
+  color: #94a3b8;
+  line-height: 1.55;
+  margin: 0 0 18px;
+}
+
+.sb-room-hero__desc--muted {
+  color: #6e7681;
+  font-style: italic;
+}
+
+.sb-room-hero__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid #1c1f26;
+  flex-wrap: wrap;
+}
+
+.sb-host-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.sb-host-chip__name {
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+.sb-host-chip:hover .sb-host-chip__name {
+  color: #a3e679;
+}
+
+/* Discussion Panel */
+.sb-discussion-card {
+  background-color: #12151a;
+  border: 1px solid #1f232b;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex: 1;
+}
+
+.sb-discussion__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 22px;
+  border-bottom: 1px solid #1c1f26;
+}
+
+.sb-discussion__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #f1f5f9;
+  margin: 0;
+}
+
+.sb-discussion__title svg {
+  color: #58b4d1;
+}
+
+.sb-count-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #8b949e;
+  background-color: #191d24;
+  border: 1px solid #242933;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.sb-thread {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 54vh;
+  min-height: 260px;
+  overflow-y: auto;
+}
+
+.sb-thread::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sb-thread::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sb-thread::-webkit-scrollbar-thumb {
+  background-color: #252a34;
+  border-radius: 999px;
+}
+
+.sb-msg {
+  background-color: #151920;
+  border: 1px solid #1f242d;
+  border-radius: 10px;
+  padding: 14px 16px;
+  transition: border-color 0.15s ease;
+}
+
+.sb-msg:hover {
+  border-color: #2b313d;
+}
+
+.sb-msg--self {
+  background-color: #141a1d;
+  border-color: rgba(143, 214, 105, 0.2);
+}
+
+.sb-msg__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.sb-msg__author {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.sb-msg__author-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.sb-msg__author:hover .sb-msg__author-name {
+  color: #a3e679;
+}
+
+.sb-host-badge {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #8fd669;
+  background-color: rgba(143, 214, 105, 0.12);
+  border: 1px solid rgba(143, 214, 105, 0.24);
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.sb-msg__time {
+  font-size: 12px;
+  color: #6e7681;
+}
+
+.sb-msg__delete {
+  color: #6e7681;
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 6px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.sb-msg__delete:hover {
+  color: #f87171;
+  background-color: rgba(248, 113, 113, 0.1);
+}
+
+.sb-msg__body {
+  font-size: 13.5px;
+  color: #cbd5e1;
+  line-height: 1.55;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.sb-thread-empty {
+  margin: auto;
+  text-align: center;
+  padding: 36px 20px;
+  color: #6e7681;
+}
+
+.sb-thread-empty__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background-color: #161a21;
+  border: 1px solid #222732;
+  color: #58b4d1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.sb-thread-empty h3 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin: 0 0 6px;
+}
+
+.sb-thread-empty p {
+  font-size: 13px;
+  color: #6e7681;
+  margin: 0;
+}
+
+/* Message Composer */
+.sb-composer {
+  padding: 14px 20px;
+  border-top: 1px solid #1c1f26;
+  background-color: #101318;
+}
+
+.sb-composer__form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sb-composer__input {
+  flex: 1;
+  height: 42px;
+  background-color: #15181f;
+  border: 1px solid #242933;
+  border-radius: 8px;
+  padding: 0 14px;
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sb-composer__input::placeholder {
+  color: #6e7681;
+}
+
+.sb-composer__input:focus {
+  border-color: #5a8f5e;
+  box-shadow: 0 0 0 2px rgba(143, 214, 105, 0.12);
+}
+
+.sb-composer__submit {
+  height: 42px;
+  padding: 0 16px;
+}
+
+/* Participants Sidebar */
+.sb-room-sidebar {
+  border-left: 1px solid #1c1f26;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sb-participants-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.sb-participant-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background-color: #12151a;
+  border: 1px solid #1c2028;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.sb-participant-item:hover {
+  border-color: #2d3340;
+  background-color: #151920;
+}
+
+.sb-participant-item__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sb-participant-item__info {
+  min-width: 0;
+}
+
+.sb-participant-item__name {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #f1f5f9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sb-participant-item__handle {
+  display: block;
+  font-size: 11.5px;
+  color: #6e7681;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .sb-room-layout {
+    grid-template-columns: 1fr;
+  }
+  .sb-room-sidebar {
+    border-left: none;
+    border-top: 1px solid #1c1f26;
+  }
+  .sb-participants-list {
+    max-height: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .sb-room-main {
+    padding: 18px 16px 28px;
+  }
+  .sb-room-hero-card {
+    padding: 18px;
+  }
+  .sb-room-hero__title {
+    font-size: 22px;
+  }
+  .sb-thread {
+    padding: 16px;
+  }
+  .sb-composer {
+    padding: 12px 14px;
+  }
+}

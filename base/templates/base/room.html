@@ -1,150 +1,260 @@
 {% extends 'main.html' %}
 {% load static %}
 
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'styles/home.css' %}" />
+  <link rel="stylesheet" href="{% static 'styles/room.css' %}" />
+{% endblock %}
+
+{% block body_attrs %} class="sb-home"{% endblock %}
+
+{% block navbar %}
+  {% include 'base/_home_navbar.html' %}
+{% endblock %}
+
 {% block content %}
+<div class="sb-room-layout">
+  <main class="sb-room-main">
+    <div class="sb-room-topbar">
+      <a href="{% url 'home' %}" class="sb-back-link">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m12 19-7-7 7-7"/>
+          <path d="M19 12H5"/>
+        </svg>
+        Back to rooms
+      </a>
 
-    <main class="profile-page layout layout--2">
-      <div class="container">
-        <!-- Room Start -->
-        <div class="room">
-          <div class="room__top">
-            <div class="room__topLeft">
-              <a href="{% url 'home'%}">
-                <svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-                  <title>arrow-left</title>
-                  <path
-                    d="M13.723 2.286l-13.723 13.714 13.719 13.714 1.616-1.611-10.96-10.96h27.625v-2.286h-27.625l10.965-10.965-1.616-1.607z"
-                  ></path>
-                </svg>
-              </a>
-              <h3>Study Room</h3>
-            </div>
-            {% if room.host ==  request.user %}
-            <div class="room__topRight">
-              <a href="{% url 'update-room' room.id %}">
-                <svg
-                  enable-background="new 0 0 24 24"
-                  height="32"
-                  viewBox="0 0 24 24"
-                  width="32"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <title>edit</title>
-                  <g>
-                    <path d="m23.5 22h-15c-.276 0-.5-.224-.5-.5s.224-.5.5-.5h15c.276 0 .5.224.5.5s-.224.5-.5.5z" />
-                  </g>
-                  <g>
-                    <g>
-                      <path
-                        d="m2.5 22c-.131 0-.259-.052-.354-.146-.123-.123-.173-.3-.133-.468l1.09-4.625c.021-.09.067-.173.133-.239l14.143-14.143c.565-.566 1.554-.566 2.121 0l2.121 2.121c.283.283.439.66.439 1.061s-.156.778-.439 1.061l-14.142 14.141c-.065.066-.148.112-.239.133l-4.625 1.09c-.038.01-.077.014-.115.014zm1.544-4.873-.872 3.7 3.7-.872 14.042-14.041c.095-.095.146-.22.146-.354 0-.133-.052-.259-.146-.354l-2.121-2.121c-.19-.189-.518-.189-.707 0zm3.081 3.283h.01z"
-                      />
-                    </g>
-                    <g>
-                      <path
-                        d="m17.889 10.146c-.128 0-.256-.049-.354-.146l-3.535-3.536c-.195-.195-.195-.512 0-.707s.512-.195.707 0l3.536 3.536c.195.195.195.512 0 .707-.098.098-.226.146-.354.146z"
-                      />
-                    </g>
-                  </g>
-                </svg>
-              </a>
-              <a href="{% url 'delete-room' room.id %}">
-                <svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-                  <title>remove</title>
-                  <path
-                    d="M27.314 6.019l-1.333-1.333-9.98 9.981-9.981-9.981-1.333 1.333 9.981 9.981-9.981 9.98 1.333 1.333 9.981-9.98 9.98 9.98 1.333-1.333-9.98-9.98 9.98-9.981z"
-                  ></path>
-                </svg>
-              </a>
-            </div>
-            {% endif %}
-
-
-          </div>
-          <div class="room__box scroll">
-            <div class="room__header scroll">
-              <div class="room__info">
-                <h3>{{room.name}}</h3>
-                <span>{{room.created|timesince}}</span>
-              </div>
-              <div class="room__hosted">
-                <p>Hosted By</p>
-                <a href="{% url 'user-profile' room.host.id %}" class="room__author">
-                  <div class="avatar avatar--small">
-                    <img src="{% if room.host.profile.avatar %}{{ room.host.profile.avatar.url }}{% else %}{% static 'images/avatar.svg' %}{% endif %}" />
-                  </div>
-                  <span>@{{room.host.username}}</span>
-                </a>
-              </div>
-              {% comment %} <div class="room__details">
-                Lorem ipsum dolor sit, amet consectetur adipisicing elit. Quasi, tenetur laudantium? Dicta repellendus
-                rerum consectetur, voluptatem repudiandae eum ea porro cupiditate provident nulla, deserunt, ab ipsum
-                corporis laboriosam deleniti molestias?
-              </div> {% endcomment %}
-              <span class="room__topics">{{room.topic}}</span>
-            </div>
-            <div class="room__conversation">
-              <div class="threads scroll">
-                {% for message in room_messages %}
-                <div class="thread">
-                  <div class="thread__top">
-                    <div class="thread__author">
-                      <a href="{% url 'user-profile' message.user.id %}" class="thread__authorInfo">
-                        <div class="avatar avatar--small">
-                          <img src="{% if message.user.profile.avatar %}{{ message.user.profile.avatar.url }}{% else %}{% static 'images/avatar.svg' %}{% endif %}" />
-                        </div>
-                        <span>@{{message.user.username}}</span>
-                      </a>
-                      <span class="thread__date">{{message.created|timesince}}</span>
-                    </div>
-                    {% if request.user == message.user %}
-                    <a href="{% url 'delete-message' message.id %}">
-                      <div class="thread__delete">
-                        <svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-                          <title>remove</title>
-                          <path
-                            d="M27.314 6.019l-1.333-1.333-9.98 9.981-9.981-9.981-1.333 1.333 9.981 9.981-9.981 9.98 1.333 1.333 9.981-9.98 9.98 9.98 1.333-1.333-9.98-9.98 9.98-9.981z"
-                          ></path>
-                        </svg>
-                      </div>
-                    </a>
-                    {% endif %}
-                  </div>
-                  <div class="thread__details">
-                    {{message.body}}
-                  </div>
-                </div>
-                {% endfor %}
-              </div>
-            </div>
-          </div>
-          <div class="room__message">
-            <form action="" method="POST">
-              {% csrf_token %}
-              <input name="body" placeholder="Write your message here..." /></form>
-          </div>
-        </div>
-        <!-- Room End -->
-
-        <!--   Start -->
-        <div class="participants">
-          <h3 class="participants__top">Participants <span>({{participants.count}})</span></h3>
-          <div class="participants__list scroll">
-            {% for user in participants %}
-            <a href="{% url 'user-profile' user.id %}" class="participant">
-              <div class="avatar avatar--medium">
-                <img src="{% if user.profile.avatar %}{{ user.profile.avatar.url }}{% else %}{% static 'images/avatar.svg' %}{% endif %}" />
-              </div>
-              <p>
-                {{user.username}}
-                <span>@{{user.username}}</span>
-              </p>
-            </a>
-            {% endfor %}
-          </div>
-        </div>
-        <!--  End -->
+      {% if room.host == request.user %}
+      <div class="sb-room-actions">
+        <button
+          type="button"
+          class="sb-action-btn"
+          id="openEditRoomModalBtn"
+          data-edit-room-url="{% url 'update-room' room.id %}"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+            <path d="m15 5 4 4"/>
+          </svg>
+          Edit room
+        </button>
+        <button
+          type="button"
+          class="sb-action-btn sb-action-btn--danger"
+          data-delete-url="{% url 'delete-room' room.id %}"
+          data-delete-type="room"
+          data-delete-title="Delete study room?"
+          data-delete-desc="This will permanently delete the room and all messages inside it. This action cannot be undone."
+          data-delete-item="{{ room.name }}"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"/>
+            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+          </svg>
+          Delete
+        </button>
       </div>
-    </main>
-    <script src="js/script.js"></script>
+      {% endif %}
+    </div>
 
+    <section class="sb-room-hero-card">
+      <div class="sb-room-hero__meta">
+        <div class="sb-room-hero__meta-left">
+          {% if room.topic %}
+          <a href="{% url 'home' %}?q={{ room.topic.name|urlencode }}" class="sb-topic-pill" id="sbRoomHeroTopicLink">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" x2="20" y1="9" y2="9"/>
+              <line x1="4" x2="20" y1="15" y2="15"/>
+              <line x1="10" x2="8" y1="3" y2="21"/>
+              <line x1="16" x2="14" y1="3" y2="21"/>
+            </svg>
+            <span id="sbRoomHeroTopicName">{{ room.topic.name }}</span>
+          </a>
+          {% endif %}
+          <span class="sb-room-created">Created {{ room.created|timesince }} ago</span>
+        </div>
+
+        <div class="sb-room-metrics">
+          <span class="sb-metric">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <span>{{ participants.count }} studying</span>
+          </span>
+        </div>
+      </div>
+
+      <h1 class="sb-room-hero__title" id="sbRoomHeroTitle">{{ room.name }}</h1>
+
+      {% if room.description %}
+        <p class="sb-room-hero__desc" id="sbRoomHeroDesc">{{ room.description }}</p>
+      {% else %}
+        <p class="sb-room-hero__desc sb-room-hero__desc--muted" id="sbRoomHeroDesc">Open study session — ask questions, share resources, and learn together.</p>
+      {% endif %}
+
+      <div class="sb-room-hero__footer">
+        {% if room.host %}
+        <a href="{% url 'user-profile' room.host.id %}" class="sb-host-chip">
+          <span class="sb-avatar sb-avatar--sm">
+            {% if room.host.profile.avatar %}
+              <img src="{{ room.host.profile.avatar.url }}" alt="{{ room.host.username }}" />
+            {% else %}
+              {{ room.host.username|slice:":2"|upper }}
+            {% endif %}
+          </span>
+          <span>Hosted by <span class="sb-host-chip__name">{% if room.host == request.user %}You{% else %}@{{ room.host.username }}{% endif %}</span></span>
+        </a>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="sb-discussion-card" aria-label="Room discussion">
+      <div class="sb-discussion__header">
+        <h2 class="sb-discussion__title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          Discussion
+        </h2>
+        <span class="sb-count-pill" id="sbRoomMessagesCount">{{ room_messages.count }} message{{ room_messages.count|pluralize }}</span>
+      </div>
+
+      <div class="sb-thread" id="sbMessageThread">
+        {% for message in room_messages %}
+          <article class="sb-msg {% if request.user == message.user %}sb-msg--self{% endif %}" data-message-id="{{ message.id }}">
+            <div class="sb-msg__top">
+              <div class="sb-msg__author">
+                <a href="{% url 'user-profile' message.user.id %}" class="sb-avatar sb-avatar--sm" aria-label="{{ message.user.username }}">
+                  {% if message.user.profile.avatar %}
+                    <img src="{{ message.user.profile.avatar.url }}" alt="{{ message.user.username }}" />
+                  {% else %}
+                    {{ message.user.username|slice:":2"|upper }}
+                  {% endif %}
+                </a>
+                <a href="{% url 'user-profile' message.user.id %}" class="sb-msg__author-name">
+                  {% if request.user == message.user %}You{% else %}{{ message.user.username }}{% endif %}
+                </a>
+                {% if room.host == message.user %}
+                  <span class="sb-host-badge">Host</span>
+                {% endif %}
+                <span class="sb-msg__time">· {{ message.created|timesince }} ago</span>
+              </div>
+
+              {% if request.user == message.user %}
+                <button
+                  type="button"
+                  class="sb-msg__delete sb-btn-reset"
+                  data-delete-url="{% url 'delete-message' message.id %}"
+                  data-delete-type="message"
+                  data-delete-title="Delete message?"
+                  data-delete-item="{{ message.body|truncatechars:80 }}"
+                  data-delete-target="[data-message-id='{{ message.id }}']"
+                  title="Delete message"
+                  aria-label="Delete message"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6 6 18"/>
+                    <path d="m6 6 12 12"/>
+                  </svg>
+                </button>
+              {% endif %}
+            </div>
+            <p class="sb-msg__body">{{ message.body }}</p>
+          </article>
+        {% empty %}
+          <div class="sb-thread-empty">
+            <div class="sb-thread-empty__icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+            <h3>No messages yet</h3>
+            <p>Start the conversation by sharing a question or what you're working on.</p>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="sb-composer">
+        <form action="" method="POST" class="sb-composer__form">
+          {% csrf_token %}
+          <input
+            type="text"
+            name="body"
+            class="sb-composer__input"
+            placeholder="Write a message to the study room..."
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="sb-btn-primary sb-composer__submit">
+            <span>Send</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m22 2-7 20-4-9-9-4Z"/>
+              <path d="M22 2 11 13"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <aside class="sb-room-sidebar" aria-label="Room participants">
+    <div class="sb-widget__header">
+      <h2 class="sb-widget__title">Participants</h2>
+      <span class="sb-live-badge">
+        <span class="sb-dot" aria-hidden="true"></span>
+        {{ participants.count }}
+      </span>
+    </div>
+
+    {% if participants %}
+      <div class="sb-participants-list">
+        {% for user in participants %}
+          <a href="{% url 'user-profile' user.id %}" class="sb-participant-item">
+            <div class="sb-participant-item__left">
+              <span class="sb-avatar sb-avatar--sm">
+                {% if user.profile.avatar %}
+                  <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}" />
+                {% else %}
+                  {{ user.username|slice:":2"|upper }}
+                {% endif %}
+              </span>
+              <div class="sb-participant-item__info">
+                <span class="sb-participant-item__name">{{ user.username }}</span>
+                <span class="sb-participant-item__handle">@{{ user.username }}</span>
+              </div>
+            </div>
+            {% if room.host == user %}
+              <span class="sb-host-badge">Host</span>
+            {% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="sb-activity-empty">
+        No participants yet. Send a message to join the room.
+      </div>
+    {% endif %}
+  </aside>
+</div>
+
+{% if room.host == request.user %}
+  {% include 'base/_edit_room_modal.html' %}
+{% endif %}
+{% include 'base/_confirm_delete_modal.html' %}
+{% endblock %}
+
+{% block extra_scripts %}
+  <script src="{% static 'js/home.js' %}"></script>
+  <script>
+    (function () {
+      const thread = document.getElementById("sbMessageThread");
+      if (thread) {
+        thread.scrollTop = thread.scrollHeight;
+      }
+    })();
+  </script>
 {% endblock %}
